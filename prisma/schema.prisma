@@ -1,0 +1,1455 @@
+// =============================================================================
+// CORTEX AI 1.0 — schema do banco de dados (PostgreSQL + pgvector)
+// Módulos: A Dashboard · B Finanças · C Agenda · D Projetos · E Memória (RAG)
+//          F Assistente de IA · G Notificações · H Relatórios · Segurança/Auditoria
+//
+// Convenções
+// - Toda tabela de dados pessoais tem `userId` e índice começando por ele:
+//   a camada de acesso (src/server/db) injeta o usuário logado em toda consulta.
+// - Dinheiro: Decimal(14,2). Datas de calendário: @db.Date. Instantes: timestamptz.
+// - `isDemo = true` marca [DADOS DE DEMONSTRAÇÃO] (botão "limpar tudo" apaga só eles).
+// - `deletedAt` = lixeira. Exclusão definitiva só após confirmação explícita.
+// - Nomes de tabelas/colunas no banco em snake_case (@@map / @map).
+// =============================================================================
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector, pgcrypto]
+}
+
+// -----------------------------------------------------------------------------
+// ENUMS
+// -----------------------------------------------------------------------------
+
+enum Scope {
+  PERSONAL
+  BUSINESS
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  WALLET
+  INVESTMENT
+  BUSINESS
+  OTHER
+}
+
+enum CategoryKind {
+  INCOME
+  EXPENSE
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+  INVOICE_PAYMENT
+}
+
+enum TransactionStatus {
+  PENDING
+  PAID
+  CANCELED
+}
+
+enum TransactionSource {
+  MANUAL
+  IMPORT_CSV
+  IMPORT_OFX
+  ASSISTANT
+  BILL
+  RECURRING
+  OPEN_FINANCE
+}
+
+enum IncomeKind {
+  SALARY
+  COMMISSION
+  BONUS
+  SALE
+  OTHER
+}
+
+enum InvoiceStatus {
+  OPEN
+  CLOSED
+  PAID
+  OVERDUE
+}
+
+enum Frequency {
+  DAILY
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum BillStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELED
+}
+
+enum DebtStatus {
+  ACTIVE
+  NEGOTIATING
+  PAID_OFF
+}
+
+enum InvestmentType {
+  FIXED_INCOME
+  STOCKS
+  FUNDS
+  REAL_ESTATE_FUNDS
+  CRYPTO
+  PENSION
+  OTHER
+}
+
+enum AssetType {
+  REAL_ESTATE
+  VEHICLE
+  EQUIPMENT
+  BUSINESS_EQUITY
+  OTHER
+}
+
+enum ImportFormat {
+  CSV
+  OFX
+}
+
+enum ImportStatus {
+  UPLOADED
+  PREVIEW
+  IMPORTED
+  FAILED
+  REVERTED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum EventContext {
+  PERSONAL
+  PROFESSIONAL
+}
+
+enum SyncStatus {
+  LOCAL_ONLY
+  SYNCED
+  PENDING_PUSH
+  CONFLICT
+}
+
+enum ProjectStatus {
+  IDEA
+  PLANNING
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  BLOCKED
+  DONE
+  CANCELED
+}
+
+enum NoteType {
+  IDEA
+  NOTE
+  RESEARCH
+  DOCUMENT
+  LINK
+  DECISION
+  PROFESSIONAL
+  BUSINESS
+  PLANNING
+  LEARNING
+  SNIPPET
+  PROMPT
+  SUMMARY
+  GLOSSARY
+  VOICE
+}
+
+enum EmbeddingStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  TOOL
+  SYSTEM
+}
+
+enum ConversationMode {
+  TEXT
+  VOICE
+}
+
+enum ActionStatus {
+  PROPOSED
+  AWAITING_CONFIRMATION
+  EXECUTED
+  CANCELED
+  FAILED
+}
+
+enum NotificationType {
+  BILL_DUE
+  BILL_OVERDUE
+  INVOICE_DUE
+  EVENT_REMINDER
+  TASK_OVERDUE
+  PROJECT_DEADLINE
+  GOAL_REACHED
+  WEEKLY_FINANCE_REVIEW
+  DAILY_BRIEFING
+  SYSTEM
+}
+
+enum NotificationChannel {
+  IN_APP
+  PUSH
+  EMAIL
+}
+
+enum ReportType {
+  MONTHLY_FINANCE
+  EXPENSES
+  INCOME
+  INVESTMENTS
+  PROJECTS
+  PRODUCTIVITY
+  GOALS
+  DAILY_BRIEFING
+  WEEKLY_REVIEW
+}
+
+enum ReportStatus {
+  QUEUED
+  GENERATING
+  READY
+  FAILED
+}
+
+enum Trigger {
+  ON_DEMAND
+  SCHEDULED
+}
+
+enum Actor {
+  USER
+  ASSISTANT
+  SYSTEM
+  INTEGRATION
+}
+
+enum IntegrationProvider {
+  GOOGLE_CALENDAR
+  GOOGLE_DRIVE
+  GMAIL
+  OPEN_FINANCE
+}
+
+// -----------------------------------------------------------------------------
+// IDENTIDADE E AUTENTICAÇÃO (Auth.js v5 + Prisma Adapter)
+// -----------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime? @map("email_verified") @db.Timestamptz(3)
+  image         String?
+  timezone      String    @default("America/Sao_Paulo")
+  currency      String    @default("BRL") @db.Char(3)
+  locale        String    @default("pt-BR")
+  onboardedAt   DateTime? @map("onboarded_at") @db.Timestamptz(3)
+  /// Etapa 9: hora do resumo diário e silêncio noturno (no fuso do usuário, "HH:MM")
+  briefingTime  String    @default("07:00") @map("briefing_time") @db.VarChar(5)
+  quietStart    String?   @default("22:00") @map("quiet_start") @db.VarChar(5)
+  quietEnd      String?   @default("07:00") @map("quiet_end") @db.VarChar(5)
+  /// Última varredura de avisos (evita repetir o trabalho a cada visita)
+  notifiedAt    DateTime? @map("notified_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  accounts       Account[]
+  sessions       Session[]
+  authenticators Authenticator[]
+
+  financialAccounts   FinancialAccount[]
+  categories          Category[]
+  creditCards         CreditCard[]
+  invoices            CardInvoice[]
+  transactions        Transaction[]
+  installmentPlans    InstallmentPlan[]
+  recurringRules      RecurringRule[]
+  bills               Bill[]
+  debts               Debt[]
+  investments         Investment[]
+  investmentSnapshots InvestmentSnapshot[]
+  assets              Asset[]
+  netWorthSnapshots   NetWorthSnapshot[]
+  goals               FinancialGoal[]
+  goalContributions   GoalContribution[]
+  budgets             Budget[]
+  costCenters         CostCenter[]
+  importBatches       ImportBatch[]
+  bankConnections     BankConnection[]
+
+  events              Event[]
+  calendarConnections CalendarConnection[]
+
+  projects         Project[]
+  milestones       Milestone[]
+  tasks            Task[]
+  projectMembers   ProjectMember[]
+  projectDocuments ProjectDocument[]
+  projectDecisions ProjectDecision[]
+
+  notes      Note[]
+  noteChunks NoteChunk[]
+  tags       Tag[]
+
+  conversations    Conversation[]
+  messages         Message[]
+  assistantActions AssistantAction[]
+
+  notifications     Notification[]
+  notificationPrefs NotificationPreference[]
+  pushSubscriptions PushSubscription[]
+
+  reports Report[]
+
+  integrations    Integration[]
+  domainEvents    DomainEvent[]
+  auditLogs       AuditLog[]
+  idempotencyKeys IdempotencyKey[]
+
+  @@map("users")
+}
+
+model Account {
+  userId            String   @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String   @map("provider_account_id")
+  refresh_token     String?  @db.Text
+  access_token      String?  @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.Text
+  session_state     String?
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+  @@map("auth_accounts")
+}
+
+model Session {
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("auth_sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime @db.Timestamptz(3)
+
+  @@id([identifier, token])
+  @@map("auth_verification_tokens")
+}
+
+model Authenticator {
+  credentialID         String  @unique @map("credential_id")
+  userId               String  @map("user_id")
+  providerAccountId    String  @map("provider_account_id")
+  credentialPublicKey  String  @map("credential_public_key")
+  counter              Int
+  credentialDeviceType String  @map("credential_device_type")
+  credentialBackedUp   Boolean @map("credential_backed_up")
+  transports           String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, credentialID])
+  @@map("auth_authenticators")
+}
+
+// -----------------------------------------------------------------------------
+// MÓDULO B — INTELIGÊNCIA FINANCEIRA
+// -----------------------------------------------------------------------------
+
+/// Centro de custo: separa pessoal x cada empresa/negócio nos relatórios.
+model CostCenter {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  name      String   @db.VarChar(80)
+  scope     Scope    @default(PERSONAL)
+  color     String   @default("#22d3ee") @db.VarChar(9)
+  projectId String?  @unique @map("project_id")
+  isDemo    Boolean  @default(false) @map("is_demo")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project      Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  transactions Transaction[]
+  bills        Bill[]
+
+  @@unique([userId, name])
+  @@map("cost_centers")
+}
+
+/// Conta bancária, carteira ou conta de investimento.
+model FinancialAccount {
+  id                String      @id @default(cuid())
+  userId            String      @map("user_id")
+  name              String      @db.VarChar(80)
+  type              AccountType @default(CHECKING)
+  institution       String?     @db.VarChar(80)
+  scope             Scope       @default(PERSONAL)
+  /// Saldo informado na data de abertura no Cortex; o saldo atual é calculado.
+  openingBalance    Decimal     @default(0) @map("opening_balance") @db.Decimal(14, 2)
+  openingDate       DateTime    @default(now()) @map("opening_date") @db.Date
+  color             String      @default("#3b82f6") @db.VarChar(9)
+  isActive          Boolean     @default(true) @map("is_active")
+  isDemo            Boolean     @default(false) @map("is_demo")
+  bankConnectionId  String?     @map("bank_connection_id")
+  externalAccountId String?     @map("external_account_id")
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bankConnection BankConnection? @relation(fields: [bankConnectionId], references: [id], onDelete: SetNull)
+  transactions   Transaction[]   @relation("TxAccount")
+  transfersIn    Transaction[]   @relation("TxTransferTarget")
+  bills          Bill[]
+  recurringRules RecurringRule[]
+  cardsPaidFrom  CreditCard[]
+  importBatches  ImportBatch[]
+  investments    Investment[]
+
+  @@index([userId, isActive])
+  @@map("financial_accounts")
+}
+
+model Category {
+  id         String       @id @default(cuid())
+  userId     String       @map("user_id")
+  name       String       @db.VarChar(60)
+  kind       CategoryKind
+  color      String       @default("#22d3ee") @db.VarChar(9)
+  icon       String?      @db.VarChar(40)
+  parentId   String?      @map("parent_id")
+  isSystem   Boolean      @default(false) @map("is_system")
+  isArchived Boolean      @default(false) @map("is_archived")
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent           Category?         @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children         Category[]        @relation("CategoryTree")
+  transactions     Transaction[]
+  bills            Bill[]
+  recurringRules   RecurringRule[]
+  budgets          Budget[]
+  installmentPlans InstallmentPlan[]
+
+  @@unique([userId, name, kind])
+  @@map("categories")
+}
+
+model CreditCard {
+  id               String   @id @default(cuid())
+  userId           String   @map("user_id")
+  name             String   @db.VarChar(60)
+  brand            String?  @db.VarChar(30)
+  lastFourDigits   String?  @map("last_four_digits") @db.Char(4)
+  limitAmount      Decimal  @default(0) @map("limit_amount") @db.Decimal(14, 2)
+  closingDay       Int      @map("closing_day") @db.SmallInt
+  dueDay           Int      @map("due_day") @db.SmallInt
+  paymentAccountId String?  @map("payment_account_id")
+  scope            Scope    @default(PERSONAL)
+  isActive         Boolean  @default(true) @map("is_active")
+  isDemo           Boolean  @default(false) @map("is_demo")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paymentAccount   FinancialAccount? @relation(fields: [paymentAccountId], references: [id], onDelete: SetNull)
+  invoices         CardInvoice[]
+  transactions     Transaction[]
+  installmentPlans InstallmentPlan[]
+
+  @@index([userId, isActive])
+  @@map("credit_cards")
+}
+
+/// Fatura do cartão por mês de referência. O total é a soma das compras ligadas a ela.
+model CardInvoice {
+  id                   String        @id @default(cuid())
+  userId               String        @map("user_id")
+  creditCardId         String        @map("credit_card_id")
+  referenceMonth       DateTime      @map("reference_month") @db.Date
+  closingDate          DateTime      @map("closing_date") @db.Date
+  dueDate              DateTime      @map("due_date") @db.Date
+  status               InvoiceStatus @default(OPEN)
+  totalAmount          Decimal       @default(0) @map("total_amount") @db.Decimal(14, 2)
+  paidAmount           Decimal       @default(0) @map("paid_amount") @db.Decimal(14, 2)
+  paymentTransactionId String?       @unique @map("payment_transaction_id")
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  creditCard         CreditCard    @relation(fields: [creditCardId], references: [id], onDelete: Cascade)
+  purchases          Transaction[] @relation("InvoicePurchases")
+  paymentTransaction Transaction?  @relation("InvoicePayment", fields: [paymentTransactionId], references: [id], onDelete: SetNull)
+
+  @@unique([creditCardId, referenceMonth])
+  @@index([userId, dueDate])
+  @@map("card_invoices")
+}
+
+/// Compra parcelada: gera N transações futuras ligadas a este plano.
+model InstallmentPlan {
+  id               String   @id @default(cuid())
+  userId           String   @map("user_id")
+  description      String   @db.VarChar(200)
+  totalAmount      Decimal  @map("total_amount") @db.Decimal(14, 2)
+  installmentCount Int      @map("installment_count") @db.SmallInt
+  firstDate        DateTime @map("first_date") @db.Date
+  creditCardId     String?  @map("credit_card_id")
+  categoryId       String?  @map("category_id")
+  isDemo           Boolean  @default(false) @map("is_demo")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  creditCard   CreditCard?   @relation(fields: [creditCardId], references: [id], onDelete: SetNull)
+  category     Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  transactions Transaction[]
+
+  @@index([userId])
+  @@map("installment_plans")
+}
+
+/// Regra de recorrência (assinaturas, salário, aluguel). Gera contas/transações via cron.
+model RecurringRule {
+  id             String          @id @default(cuid())
+  userId         String          @map("user_id")
+  description    String          @db.VarChar(200)
+  type           TransactionType
+  amount         Decimal         @db.Decimal(14, 2)
+  frequency      Frequency       @default(MONTHLY)
+  dayOfMonth     Int?            @map("day_of_month") @db.SmallInt
+  startDate      DateTime        @map("start_date") @db.Date
+  endDate        DateTime?       @map("end_date") @db.Date
+  nextRunDate    DateTime        @map("next_run_date") @db.Date
+  categoryId     String?         @map("category_id")
+  accountId      String?         @map("account_id")
+  isSubscription Boolean         @default(false) @map("is_subscription")
+  /// Detectada automaticamente pelo Radar (pendente de confirmação do usuário).
+  autoDetected   Boolean         @default(false) @map("auto_detected")
+  isActive       Boolean         @default(true) @map("is_active")
+  isDemo         Boolean         @default(false) @map("is_demo")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  account      FinancialAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  transactions Transaction[]
+  bills        Bill[]
+
+  @@index([userId, isActive, nextRunDate])
+  @@map("recurring_rules")
+}
+
+model Transaction {
+  id          String            @id @default(cuid())
+  userId      String            @map("user_id")
+  type        TransactionType
+  status      TransactionStatus @default(PAID)
+  description String            @db.VarChar(200)
+  amount      Decimal           @db.Decimal(14, 2)
+  /// Data de competência (quando a despesa/receita aconteceu).
+  date        DateTime          @db.Date
+  /// Data em que o dinheiro efetivamente saiu/entrou (pode diferir no cartão).
+  settledAt   DateTime?         @map("settled_at") @db.Date
+  scope       Scope             @default(PERSONAL)
+  incomeKind  IncomeKind?       @map("income_kind")
+  source      TransactionSource @default(MANUAL)
+  notes       String?           @db.Text
+
+  categoryId        String? @map("category_id")
+  accountId         String? @map("account_id")
+  transferAccountId String? @map("transfer_account_id")
+  creditCardId      String? @map("credit_card_id")
+  invoiceId         String? @map("invoice_id")
+  projectId         String? @map("project_id")
+  costCenterId      String? @map("cost_center_id")
+  installmentPlanId String? @map("installment_plan_id")
+  installmentNumber Int?    @map("installment_number") @db.SmallInt
+  recurringRuleId   String? @map("recurring_rule_id")
+  importBatchId     String? @map("import_batch_id")
+  /// Identificador do banco/arquivo (ex.: FITID do OFX) para não importar duplicado.
+  externalId        String? @map("external_id") @db.VarChar(120)
+
+  isDemo    Boolean   @default(false) @map("is_demo")
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category         Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  account          FinancialAccount? @relation("TxAccount", fields: [accountId], references: [id], onDelete: SetNull)
+  transferAccount  FinancialAccount? @relation("TxTransferTarget", fields: [transferAccountId], references: [id], onDelete: SetNull)
+  creditCard       CreditCard?       @relation(fields: [creditCardId], references: [id], onDelete: SetNull)
+  invoice          CardInvoice?      @relation("InvoicePurchases", fields: [invoiceId], references: [id], onDelete: SetNull)
+  paysInvoice      CardInvoice?      @relation("InvoicePayment")
+  project          Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  costCenter       CostCenter?       @relation(fields: [costCenterId], references: [id], onDelete: SetNull)
+  installmentPlan  InstallmentPlan?  @relation(fields: [installmentPlanId], references: [id], onDelete: Cascade)
+  recurringRule    RecurringRule?    @relation(fields: [recurringRuleId], references: [id], onDelete: SetNull)
+  importBatch      ImportBatch?      @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  paidBill         Bill?             @relation("BillPayment")
+  goalContribution GoalContribution?
+
+  @@unique([userId, accountId, externalId])
+  @@index([userId, date])
+  @@index([userId, type, status, date])
+  @@index([userId, categoryId, date])
+  @@index([userId, projectId])
+  @@index([invoiceId])
+  @@map("transactions")
+}
+
+/// Conta a pagar (boleto, aluguel, fatura avulsa). Ao pagar, gera uma Transaction.
+model Bill {
+  id                 String     @id @default(cuid())
+  userId             String     @map("user_id")
+  description        String     @db.VarChar(200)
+  amount             Decimal    @db.Decimal(14, 2)
+  dueDate            DateTime   @map("due_date") @db.Date
+  status             BillStatus @default(PENDING)
+  barcode            String?    @db.VarChar(60)
+  categoryId         String?    @map("category_id")
+  accountId          String?    @map("account_id")
+  projectId          String?    @map("project_id")
+  costCenterId       String?    @map("cost_center_id")
+  recurringRuleId    String?    @map("recurring_rule_id")
+  paidTransactionId  String?    @unique @map("paid_transaction_id")
+  paidAt             DateTime?  @map("paid_at") @db.Date
+  reminderDaysBefore Int        @default(2) @map("reminder_days_before") @db.SmallInt
+  isDemo             Boolean    @default(false) @map("is_demo")
+  deletedAt          DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category        Category?         @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  account         FinancialAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  project         Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  costCenter      CostCenter?       @relation(fields: [costCenterId], references: [id], onDelete: SetNull)
+  recurringRule   RecurringRule?    @relation(fields: [recurringRuleId], references: [id], onDelete: SetNull)
+  paidTransaction Transaction?      @relation("BillPayment", fields: [paidTransactionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status, dueDate])
+  @@map("bills")
+}
+
+model Debt {
+  id                String     @id @default(cuid())
+  userId            String     @map("user_id")
+  creditor          String     @db.VarChar(120)
+  description       String?    @db.Text
+  originalAmount    Decimal    @map("original_amount") @db.Decimal(14, 2)
+  outstanding       Decimal    @db.Decimal(14, 2)
+  monthlyInterest   Decimal    @default(0) @map("monthly_interest") @db.Decimal(7, 4)
+  installmentAmount Decimal?   @map("installment_amount") @db.Decimal(14, 2)
+  installmentsLeft  Int?       @map("installments_left") @db.SmallInt
+  dueDay            Int?       @map("due_day") @db.SmallInt
+  status            DebtStatus @default(ACTIVE)
+  scope             Scope      @default(PERSONAL)
+  isDemo            Boolean    @default(false) @map("is_demo")
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("debts")
+}
+
+model Investment {
+  id             String         @id @default(cuid())
+  userId         String         @map("user_id")
+  name           String         @db.VarChar(120)
+  type           InvestmentType @default(FIXED_INCOME)
+  institution    String?        @db.VarChar(80)
+  accountId      String?        @map("account_id")
+  investedAmount Decimal        @map("invested_amount") @db.Decimal(14, 2)
+  currentValue   Decimal        @map("current_value") @db.Decimal(14, 2)
+  startDate      DateTime       @map("start_date") @db.Date
+  maturityDate   DateTime?      @map("maturity_date") @db.Date
+  liquidity      String?        @db.VarChar(40)
+  isActive       Boolean        @default(true) @map("is_active")
+  isDemo         Boolean        @default(false) @map("is_demo")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account   FinancialAccount?    @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  snapshots InvestmentSnapshot[]
+
+  @@index([userId, isActive])
+  @@map("investments")
+}
+
+/// Histórico de valor de cada investimento (evolução e rentabilidade reais).
+model InvestmentSnapshot {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  investmentId String   @map("investment_id")
+  date         DateTime @db.Date
+  value        Decimal  @db.Decimal(14, 2)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+
+  @@unique([investmentId, date])
+  @@map("investment_snapshots")
+}
+
+/// Bens (imóveis, veículos, participação em empresas) para o patrimônio líquido.
+model Asset {
+  id               String    @id @default(cuid())
+  userId           String    @map("user_id")
+  name             String    @db.VarChar(120)
+  type             AssetType @default(OTHER)
+  currentValue     Decimal   @map("current_value") @db.Decimal(14, 2)
+  acquiredAt       DateTime? @map("acquired_at") @db.Date
+  acquisitionValue Decimal?  @map("acquisition_value") @db.Decimal(14, 2)
+  isDemo           Boolean   @default(false) @map("is_demo")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("assets")
+}
+
+/// Foto mensal do patrimônio (gerada pelo cron) para o gráfico de evolução.
+model NetWorthSnapshot {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  month       DateTime @db.Date
+  cash        Decimal  @db.Decimal(14, 2)
+  investments Decimal  @db.Decimal(14, 2)
+  assets      Decimal  @db.Decimal(14, 2)
+  debts       Decimal  @db.Decimal(14, 2)
+  netWorth    Decimal  @map("net_worth") @db.Decimal(14, 2)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month])
+  @@map("net_worth_snapshots")
+}
+
+model FinancialGoal {
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id")
+  name          String    @db.VarChar(120)
+  targetAmount  Decimal   @map("target_amount") @db.Decimal(14, 2)
+  currentAmount Decimal   @default(0) @map("current_amount") @db.Decimal(14, 2)
+  targetDate    DateTime? @map("target_date") @db.Date
+  color         String    @default("#22d3ee") @db.VarChar(9)
+  achievedAt    DateTime? @map("achieved_at") @db.Timestamptz(3)
+  isDemo        Boolean   @default(false) @map("is_demo")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions GoalContribution[]
+
+  @@index([userId])
+  @@map("financial_goals")
+}
+
+model GoalContribution {
+  id            String   @id @default(cuid())
+  userId        String   @map("user_id")
+  goalId        String   @map("goal_id")
+  amount        Decimal  @db.Decimal(14, 2)
+  date          DateTime @db.Date
+  transactionId String?  @unique @map("transaction_id")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal        FinancialGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  transaction Transaction?  @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  @@index([goalId, date])
+  @@map("goal_contributions")
+}
+
+/// Planejamento mensal: valor previsto por categoria.
+model Budget {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  month      DateTime @db.Date
+  categoryId String   @map("category_id")
+  amount     Decimal  @db.Decimal(14, 2)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month, categoryId])
+  @@map("budgets")
+}
+
+/// Importação de extrato CSV/OFX: pré-visualização antes de gravar, e reversível.
+model ImportBatch {
+  id            String       @id @default(cuid())
+  userId        String       @map("user_id")
+  accountId     String?      @map("account_id")
+  format        ImportFormat
+  fileName      String       @map("file_name") @db.VarChar(200)
+  fileHash      String       @map("file_hash") @db.VarChar(64)
+  status        ImportStatus @default(UPLOADED)
+  rowsTotal     Int          @default(0) @map("rows_total")
+  rowsImported  Int          @default(0) @map("rows_imported")
+  rowsDuplicate Int          @default(0) @map("rows_duplicate")
+  rowsSkipped   Int          @default(0) @map("rows_skipped")
+  /// Mapeamento de colunas do CSV escolhido pelo usuário (reutilizável).
+  columnMapping Json?        @map("column_mapping")
+  preview       Json?
+  error         String?      @db.Text
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt   DateTime?    @map("completed_at") @db.Timestamptz(3)
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account      FinancialAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  transactions Transaction[]
+
+  @@unique([userId, fileHash])
+  @@index([userId, createdAt])
+  @@map("import_batches")
+}
+
+/// Conector futuro de Open Finance (consentimento autorizado pelo usuário).
+model BankConnection {
+  id               String    @id @default(cuid())
+  userId           String    @map("user_id")
+  provider         String    @db.VarChar(60)
+  institution      String    @db.VarChar(80)
+  consentId        String?   @map("consent_id") @db.VarChar(120)
+  consentExpiresAt DateTime? @map("consent_expires_at") @db.Timestamptz(3)
+  status           String    @default("pending") @db.VarChar(30)
+  lastSyncedAt     DateTime? @map("last_synced_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accounts FinancialAccount[]
+
+  @@index([userId])
+  @@map("bank_connections")
+}
+
+// -----------------------------------------------------------------------------
+// MÓDULO C — AGENDA E CALENDÁRIO
+// (vencimentos de contas e prazos de projetos aparecem na agenda por consulta,
+//  sem duplicar dados: Bill.dueDate, CardInvoice.dueDate, Milestone/Task.dueDate)
+// -----------------------------------------------------------------------------
+
+model Event {
+  id                   String       @id @default(cuid())
+  userId               String       @map("user_id")
+  title                String       @db.VarChar(200)
+  description          String?      @db.Text
+  location             String?      @db.VarChar(200)
+  startAt              DateTime     @map("start_at") @db.Timestamptz(3)
+  endAt                DateTime?    @map("end_at") @db.Timestamptz(3)
+  allDay               Boolean      @default(false) @map("all_day")
+  timezone             String       @default("America/Sao_Paulo")
+  /// Regra de repetição no padrão iCalendar (RFC 5545), ex.: FREQ=WEEKLY;BYDAY=MO
+  rrule                String?      @db.VarChar(300)
+  /// Ocorrências canceladas de um evento recorrente.
+  exDates              DateTime[]   @map("ex_dates") @db.Timestamptz(3)
+  recurrenceParentId   String?      @map("recurrence_parent_id")
+  priority             Priority     @default(MEDIUM)
+  context              EventContext @default(PERSONAL)
+  isImportantDate      Boolean      @default(false) @map("is_important_date")
+  reminderMinutes      Int[]        @default([30]) @map("reminder_minutes")
+  color                String?      @db.VarChar(9)
+  projectId            String?      @map("project_id")
+  calendarConnectionId String?      @map("calendar_connection_id")
+  googleEventId        String?      @map("google_event_id") @db.VarChar(200)
+  googleEtag           String?      @map("google_etag") @db.VarChar(200)
+  syncStatus           SyncStatus   @default(LOCAL_ONLY) @map("sync_status")
+  isDemo               Boolean      @default(false) @map("is_demo")
+  deletedAt            DateTime?    @map("deleted_at") @db.Timestamptz(3)
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project            Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  calendarConnection CalendarConnection? @relation(fields: [calendarConnectionId], references: [id], onDelete: SetNull)
+  recurrenceParent   Event?              @relation("EventOverrides", fields: [recurrenceParentId], references: [id], onDelete: Cascade)
+  overrides          Event[]             @relation("EventOverrides")
+
+  @@unique([calendarConnectionId, googleEventId])
+  @@index([userId, startAt])
+  @@index([userId, syncStatus])
+  @@map("events")
+}
+
+/// Calendário do Google conectado (sincronização incremental bidirecional).
+model CalendarConnection {
+  id               String    @id @default(cuid())
+  userId           String    @map("user_id")
+  integrationId    String    @map("integration_id")
+  googleCalendarId String    @map("google_calendar_id") @db.VarChar(200)
+  name             String    @db.VarChar(120)
+  syncToken        String?   @map("sync_token") @db.Text
+  channelId        String?   @map("channel_id") @db.VarChar(120)
+  channelExpiresAt DateTime? @map("channel_expires_at") @db.Timestamptz(3)
+  isPrimary        Boolean   @default(false) @map("is_primary")
+  syncEnabled      Boolean   @default(true) @map("sync_enabled")
+  lastSyncedAt     DateTime? @map("last_synced_at") @db.Timestamptz(3)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  integration Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  events      Event[]
+
+  @@unique([integrationId, googleCalendarId])
+  @@map("calendar_connections")
+}
+
+// -----------------------------------------------------------------------------
+// MÓDULO D — PROJETOS E EMPRESAS
+// Receita gerada e custos reais = soma das Transactions com projectId.
+// Progresso = tarefas DONE / tarefas não canceladas (calculado, não armazenado).
+// -----------------------------------------------------------------------------
+
+model Project {
+  id                     String        @id @default(cuid())
+  userId                 String        @map("user_id")
+  name                   String        @db.VarChar(120)
+  slug                   String        @db.VarChar(140)
+  description            String?       @db.Text
+  objective              String?       @db.Text
+  category               String        @default("Geral") @db.VarChar(60)
+  status                 ProjectStatus @default(PLANNING)
+  scope                  Scope         @default(BUSINESS)
+  initialInvestment      Decimal       @default(0) @map("initial_investment") @db.Decimal(14, 2)
+  monthlyCost            Decimal       @default(0) @map("monthly_cost") @db.Decimal(14, 2)
+  approvedBudget         Decimal       @default(0) @map("approved_budget") @db.Decimal(14, 2)
+  expectedMonthlyRevenue Decimal       @default(0) @map("expected_monthly_revenue") @db.Decimal(14, 2)
+  startDate              DateTime?     @map("start_date") @db.Date
+  dueDate                DateTime?     @map("due_date") @db.Date
+  color                  String        @default("#3b82f6") @db.VarChar(9)
+  icon                   String?       @db.VarChar(40)
+  isSeed                 Boolean       @default(false) @map("is_seed")
+  isDemo                 Boolean       @default(false) @map("is_demo")
+  deletedAt              DateTime?     @map("deleted_at") @db.Timestamptz(3)
+  createdAt              DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  costCenter   CostCenter?
+  milestones   Milestone[]
+  tasks        Task[]
+  members      ProjectMember[]
+  documents    ProjectDocument[]
+  decisions    ProjectDecision[]
+  transactions Transaction[]
+  bills        Bill[]
+  events       Event[]
+  notes        Note[]
+
+  @@unique([userId, slug])
+  @@index([userId, status])
+  @@map("projects")
+}
+
+model Milestone {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  projectId   String    @map("project_id")
+  name        String    @db.VarChar(160)
+  description String?   @db.Text
+  position    Int       @default(0)
+  startDate   DateTime? @map("start_date") @db.Date
+  dueDate     DateTime? @map("due_date") @db.Date
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+
+  @@index([projectId, position])
+  @@index([userId, dueDate])
+  @@map("milestones")
+}
+
+/// Responsáveis/colaboradores de um projeto (não precisam ter conta no Cortex).
+model ProjectMember {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  projectId String   @map("project_id")
+  name      String   @db.VarChar(120)
+  email     String?  @db.VarChar(200)
+  role      String?  @db.VarChar(80)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks   Task[]
+
+  @@index([projectId])
+  @@map("project_members")
+}
+
+model Task {
+  id              String     @id @default(cuid())
+  userId          String     @map("user_id")
+  projectId       String?    @map("project_id")
+  milestoneId     String?    @map("milestone_id")
+  assigneeId      String?    @map("assignee_id")
+  title           String     @db.VarChar(200)
+  description     String?    @db.Text
+  status          TaskStatus @default(TODO)
+  priority        Priority   @default(MEDIUM)
+  dueDate         DateTime?  @map("due_date") @db.Date
+  estimateMinutes Int?       @map("estimate_minutes")
+  position        Int        @default(0)
+  completedAt     DateTime?  @map("completed_at") @db.Timestamptz(3)
+  isDemo          Boolean    @default(false) @map("is_demo")
+  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(3)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   Project?       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  milestone Milestone?     @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  assignee  ProjectMember? @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status, dueDate])
+  @@index([projectId, status])
+  @@map("tasks")
+}
+
+model ProjectDocument {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  projectId  String   @map("project_id")
+  name       String   @db.VarChar(200)
+  url        String?  @db.Text
+  storageKey String?  @map("storage_key") @db.Text
+  mimeType   String?  @map("mime_type") @db.VarChar(120)
+  sizeBytes  BigInt?  @map("size_bytes")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@map("project_documents")
+}
+
+/// Histórico de decisões do projeto (o quê, por quê, quando).
+model ProjectDecision {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  projectId String   @map("project_id")
+  title     String   @db.VarChar(200)
+  rationale String?  @db.Text
+  decidedAt DateTime @default(now()) @map("decided_at") @db.Timestamptz(3)
+  actor     Actor    @default(USER)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, decidedAt])
+  @@map("project_decisions")
+}
+
+// -----------------------------------------------------------------------------
+// MÓDULO E — MEMÓRIA INTELIGENTE (RAG com pgvector)
+// Cada nota é dividida em trechos (NoteChunk) com embedding próprio; a resposta
+// do Cortex cita a nota e o trecho de origem.
+// -----------------------------------------------------------------------------
+
+model Note {
+  id              String          @id @default(cuid())
+  userId          String          @map("user_id")
+  type            NoteType        @default(NOTE)
+  title           String          @db.VarChar(200)
+  content         String          @default("") @db.Text
+  url             String?         @db.Text
+  projectId       String?         @map("project_id")
+  isPinned        Boolean         @default(false) @map("is_pinned")
+  inInbox         Boolean         @default(false) @map("in_inbox")
+  language        String?         @db.VarChar(30)
+  sourceRef       String?         @map("source_ref") @db.Text
+  fileKey         String?         @map("file_key") @db.Text
+  mimeType        String?         @map("mime_type") @db.VarChar(120)
+  sizeBytes       Int?            @map("size_bytes")
+  embeddingStatus EmbeddingStatus @default(PENDING) @map("embedding_status")
+  embeddingModel  String?         @map("embedding_model") @db.VarChar(80)
+  contentHash     String?         @map("content_hash") @db.VarChar(64)
+  source          Actor           @default(USER)
+  isDemo          Boolean         @default(false) @map("is_demo")
+  deletedAt       DateTime?       @map("deleted_at") @db.Timestamptz(3)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  chunks  NoteChunk[]
+  tags    NoteTag[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, type])
+  @@index([userId, embeddingStatus])
+  @@index([userId, inInbox])
+  @@map("notes")
+}
+
+model NoteChunk {
+  id         String                       @id @default(cuid())
+  userId     String                       @map("user_id")
+  noteId     String                       @map("note_id")
+  chunkIndex Int                          @map("chunk_index")
+  content    String                       @db.Text
+  tokenCount Int                          @default(0) @map("token_count")
+  /// Vetor do trecho (1536 dimensões). Índice HNSW criado na migração SQL.
+  embedding  Unsupported("vector(1536)")?
+  createdAt  DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, chunkIndex])
+  @@index([userId])
+  @@map("note_chunks")
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  name      String   @db.VarChar(50)
+  color     String?  @db.VarChar(9)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notes NoteTag[]
+
+  @@unique([userId, name])
+  @@map("tags")
+}
+
+model NoteTag {
+  noteId String @map("note_id")
+  tagId  String @map("tag_id")
+
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([noteId, tagId])
+  @@index([tagId])
+  @@map("note_tags")
+}
+
+// -----------------------------------------------------------------------------
+// MÓDULO F — ASSISTENTE DE IA (Tool Calling + Human-in-the-loop)
+// -----------------------------------------------------------------------------
+
+model Conversation {
+  id         String           @id @default(cuid())
+  userId     String           @map("user_id")
+  title      String?          @db.VarChar(200)
+  mode       ConversationMode @default(TEXT)
+  model      String?          @db.VarChar(80)
+  isArchived Boolean          @default(false) @map("is_archived")
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+  actions  AssistantAction[]
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("conversations")
+}
+
+model Message {
+  id              String      @id @default(cuid())
+  userId          String      @map("user_id")
+  conversationId  String      @map("conversation_id")
+  role            MessageRole
+  content         String      @db.Text
+  /// Partes no formato do AI SDK (texto, chamadas de ferramenta, resultados).
+  parts           Json?
+  /// Notas/trechos citados pela resposta (RAG): [{ noteId, chunkId, score }]
+  citations       Json?
+  inputTokens     Int?        @map("input_tokens")
+  outputTokens    Int?        @map("output_tokens")
+  audioDurationMs Int?        @map("audio_duration_ms")
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  actions      AssistantAction[]
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+/// Toda ação proposta pela IA. Sensíveis exigem confirmação na interface antes de gravar.
+/// O Cortex só diz "feito" quando status = EXECUTED e `result` traz o id gravado.
+model AssistantAction {
+  id                   String       @id @default(cuid())
+  userId               String       @map("user_id")
+  conversationId       String?      @map("conversation_id")
+  messageId            String?      @map("message_id")
+  toolName             String       @map("tool_name") @db.VarChar(80)
+  toolCallId           String?      @map("tool_call_id") @db.VarChar(120)
+  input                Json
+  summary              String?      @db.Text
+  requiresConfirmation Boolean      @default(true) @map("requires_confirmation")
+  status               ActionStatus @default(PROPOSED)
+  result               Json?
+  error                String?      @db.Text
+  confirmedAt          DateTime?    @map("confirmed_at") @db.Timestamptz(3)
+  executedAt           DateTime?    @map("executed_at") @db.Timestamptz(3)
+  expiresAt            DateTime?    @map("expires_at") @db.Timestamptz(3)
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  message      Message?      @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status, createdAt])
+  @@map("assistant_actions")
+}
+
+// -----------------------------------------------------------------------------
+// MÓDULO G — LEMBRETES E NOTIFICAÇÕES (in-app + Web Push)
+// -----------------------------------------------------------------------------
+
+model Notification {
+  id           String              @id @default(cuid())
+  userId       String              @map("user_id")
+  type         NotificationType
+  channel      NotificationChannel @default(IN_APP)
+  title        String              @db.VarChar(200)
+  body         String              @default("") @db.Text
+  link         String?             @db.VarChar(300)
+  entityType   String?             @map("entity_type") @db.VarChar(60)
+  entityId     String?             @map("entity_id") @db.VarChar(60)
+  /// Evita alertas repetidos: ex. "bill:abc:due:2026-12-01"
+  dedupeKey    String?             @map("dedupe_key") @db.VarChar(200)
+  scheduledFor DateTime            @default(now()) @map("scheduled_for") @db.Timestamptz(3)
+  sentAt       DateTime?           @map("sent_at") @db.Timestamptz(3)
+  readAt       DateTime?           @map("read_at") @db.Timestamptz(3)
+  failedAt     DateTime?           @map("failed_at") @db.Timestamptz(3)
+  error        String?             @db.Text
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt, createdAt(sort: Desc)])
+  @@index([sentAt, scheduledFor])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id         String           @id @default(cuid())
+  userId     String           @map("user_id")
+  type       NotificationType
+  inApp      Boolean          @default(true) @map("in_app")
+  push       Boolean          @default(true)
+  email      Boolean          @default(false)
+  quietStart String?          @map("quiet_start") @db.VarChar(5)
+  quietEnd   String?          @map("quiet_end") @db.VarChar(5)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+  @@map("notification_preferences")
+}
+
+model PushSubscription {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  endpoint   String    @unique @db.Text
+  p256dh     String    @db.Text
+  auth       String    @db.Text
+  userAgent  String?   @map("user_agent") @db.Text
+  lastUsedAt DateTime? @map("last_used_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+// -----------------------------------------------------------------------------
+// MÓDULO H — RELATÓRIOS E INTELIGÊNCIA EXECUTIVA
+// -----------------------------------------------------------------------------
+
+model Report {
+  id          String       @id @default(cuid())
+  userId      String       @map("user_id")
+  type        ReportType
+  trigger     Trigger      @default(ON_DEMAND)
+  status      ReportStatus @default(QUEUED)
+  periodStart DateTime     @map("period_start") @db.Date
+  periodEnd   DateTime     @map("period_end") @db.Date
+  title       String       @db.VarChar(200)
+  /// Resumo em linguagem natural (gargalos, vitórias, sugestões).
+  summary     String?      @db.Text
+  /// Números e séries calculados a partir do banco (fonte de cada valor exibido).
+  data        Json?
+  error       String?      @db.Text
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  completedAt DateTime?    @map("completed_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, periodStart, trigger])
+  @@index([userId, type, createdAt(sort: Desc)])
+  @@map("reports")
+}
+
+// -----------------------------------------------------------------------------
+// INTEGRAÇÕES, EVENTOS ENTRE MÓDULOS, AUDITORIA E OFFLINE
+// -----------------------------------------------------------------------------
+
+/// Integração autorizada pelo usuário (tokens OAuth guardados criptografados pela aplicação).
+model Integration {
+  id              String              @id @default(cuid())
+  userId          String              @map("user_id")
+  provider        IntegrationProvider
+  externalAccount String?             @map("external_account") @db.VarChar(200)
+  scopes          String[]
+  /// Tokens cifrados com AES-256-GCM (chave só no servidor: INTEGRATIONS_ENCRYPTION_KEY).
+  accessTokenEnc  String?             @map("access_token_enc") @db.Text
+  refreshTokenEnc String?             @map("refresh_token_enc") @db.Text
+  tokenExpiresAt  DateTime?           @map("token_expires_at") @db.Timestamptz(3)
+  status          String              @default("active") @db.VarChar(30)
+  lastError       String?             @map("last_error") @db.Text
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  calendars CalendarConnection[]
+
+  @@unique([userId, provider, externalAccount])
+  @@map("integrations")
+}
+
+/// Outbox de eventos de domínio: um módulo publica, outros reagem
+/// (ex.: "project.cost_changed" atualiza o financeiro; "milestone.due_changed" reagenda alertas).
+model DomainEvent {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  type        String    @db.VarChar(80)
+  entityType  String    @map("entity_type") @db.VarChar(60)
+  entityId    String    @map("entity_id") @db.VarChar(60)
+  payload     Json
+  attempts    Int       @default(0)
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(3)
+  error       String?   @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([processedAt, createdAt])
+  @@index([userId, type])
+  @@map("domain_events")
+}
+
+/// Trilha de auditoria: somente inserção (o usuário pode ler, nunca alterar).
+model AuditLog {
+  id                BigInt   @id @default(autoincrement())
+  userId            String?  @map("user_id")
+  actor             Actor    @default(USER)
+  action            String   @db.VarChar(60)
+  entityType        String   @map("entity_type") @db.VarChar(60)
+  entityId          String?  @map("entity_id") @db.VarChar(60)
+  before            Json?
+  after             Json?
+  ip                String?  @db.VarChar(45)
+  userAgent         String?  @map("user_agent") @db.Text
+  assistantActionId String?  @map("assistant_action_id")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+/// Garante que uma alteração feita offline e reenviada não seja gravada duas vezes.
+model IdempotencyKey {
+  key       String   @id @db.VarChar(120)
+  userId    String   @map("user_id")
+  route     String   @db.VarChar(120)
+  response  Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("idempotency_keys")
+}

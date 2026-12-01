@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "agenda-google-sync": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/agenda",
+      "requestMethod": "GET"
+    },
+    "cortex-avisos": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/notificacoes",
+      "requestMethod": "GET"
+    }
+  }
+}
