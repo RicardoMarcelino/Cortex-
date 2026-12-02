@@ -155,9 +155,9 @@ html.light body {
 }
 html.light body::before { background-image: linear-gradient(rgb(15 23 42 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(15 23 42 / 0.045) 1px, transparent 1px); }
 html.light .glass { background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.74)); }
-/* o céu continua no claro, invertido em pontinhos escuros discretos. Escondê-lo (display:none ou opacity:0)
+/* no claro o céu fica quase invisível, mas não removido: escondê-lo de vez (display:none ou opacity:0)
    faz o navegador parar de gerar quadros e a tela demora segundos para refletir uma ação. */
-html.light body > canvas { filter: invert(1) hue-rotate(180deg); opacity: 0.35; }
+html.light body > canvas { filter: invert(1); opacity: 0.03; }
 
 /* Trecho que fica escuro mesmo no modo claro (ex.: boas-vindas sobre a foto) */
 html.light .keep-dark {

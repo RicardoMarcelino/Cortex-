@@ -21,8 +21,7 @@ export const viewport: Viewport = { themeColor: "#050811", width: "device-width"
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR" className="dark" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} /></head>
-      <body className="min-h-dvh bg-void font-sans text-slate-200 antialiased"><FxRoot />
+      <body className="min-h-dvh bg-void font-sans text-slate-200 antialiased"><script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} /><FxRoot />
         <ServiceWorkerRegister />{children}<ThemeLamp /></body>
     </html>
   );

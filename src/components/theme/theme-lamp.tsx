@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Lightbulb, LightbulbOff, Monitor, Moon, Sun, type LucideIcon } from "lucide-react";
 import { syncTheme, useTheme } from "@/lib/theme";
 import { THEME_LABEL, type ThemeMode } from "@/lib/theme-shared";
 import { cn } from "@/lib/utils";
 
+const noop = () => () => {};
 const OPTIONS: { mode: ThemeMode; icon: LucideIcon; hint: string }[] = [
   { mode: "light", icon: Sun, hint: "Fundo claro" },
   { mode: "dark", icon: Moon, hint: "Fundo escuro" },
@@ -37,6 +38,11 @@ export function ThemeLamp() {
     return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
   }, [open]);
 
+  // a lâmpada depende do aparelho (tema salvo, claro/escuro do sistema): só existe depois de montar no navegador,
+  // assim o HTML do servidor e o da hidratação nunca divergem.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  if (!mounted) return null;
+
   const lit = effective === "light";
   const Bulb = lit ? Lightbulb : LightbulbOff;
   const label = `Tema: ${THEME_LABEL[mode]}`;
@@ -44,9 +50,9 @@ export function ThemeLamp() {
   return (
     <div ref={box} data-theme-lamp data-theme-mode={mode} data-theme-effective={effective} className="theme-lamp fixed top-[34%] z-40 print:hidden">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open} aria-label={`${label}. Abrir opções de tema`} title={label}
-        className={cn("relative grid h-11 w-10 place-items-center rounded-l-2xl border border-r-0 border-line bg-abyss/85 shadow-panel backdrop-blur-xl transition hover:w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon/60 sm:w-11 sm:hover:w-12",
+        className={cn("relative grid h-11 w-10 place-items-center rounded-l-2xl border border-r-0 border-line bg-abyss shadow-panel transition hover:w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon/60 sm:w-11 sm:hover:w-12",
           lit ? "text-amber-400" : "text-slate-400 hover:text-neon")}>
-        <Bulb className={cn("size-[22px] transition", lit && "fill-amber-300/35 drop-shadow-[0_0_8px_rgb(251_191_36/0.7)]")} />
+        <Bulb className={cn("size-[22px] transition", lit && "fill-amber-300/60")} />
         {mode === "system" && <Monitor className="absolute bottom-1 left-1.5 size-3 text-slate-500" aria-hidden="true" />}
       </button>
 
