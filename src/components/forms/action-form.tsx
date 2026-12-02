@@ -25,5 +25,5 @@ export function SubmitButton({ children, pendingText = "Salvando...", ...props }
   return <Button type="submit" disabled={pending} {...props}>{pending ? pendingText : children}</Button>;
 }
 
-export const inputCls = "h-11 w-full rounded-xl border border-line bg-white/[0.03] px-3.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-neon/50 focus:ring-2 focus:ring-neon/15";
+export const inputCls = "h-11 w-full rounded-xl border border-line bg-wash/[0.03] px-3.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-neon/50 focus:ring-2 focus:ring-neon/15";
 export const labelCls = "mb-1.5 block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400";

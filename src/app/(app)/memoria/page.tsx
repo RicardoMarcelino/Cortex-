@@ -48,7 +48,7 @@ export default async function Memoria({ searchParams }: { searchParams: Promise<
     <div className="space-y-5">
       <header>
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-neon/80">Módulo E</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">Memória</h1>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">Memória</h1>
         <p className="mt-1 text-sm text-slate-400">Seu segundo cérebro: ideias, links, códigos, prompts, estudos e arquivos, tudo buscável.</p>
       </header>
 
@@ -71,7 +71,7 @@ export default async function Memoria({ searchParams }: { searchParams: Promise<
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
           <input name="q" defaultValue={q} placeholder="Buscar ou perguntar: “o que eu anotei sobre objeção de preço?”  ·  #etiqueta filtra" aria-label="Buscar na memória" className={`${inputCls} h-11 pl-9`} />
         </div>
-        <button className="h-11 rounded-xl border border-neon/40 px-4 text-sm text-white hover:bg-neon/10">Buscar</button>
+        <button className="h-11 rounded-xl border border-neon/40 px-4 text-sm text-ink hover:bg-neon/10">Buscar</button>
       </form>
 
       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -88,12 +88,12 @@ export default async function Memoria({ searchParams }: { searchParams: Promise<
           const n = x.k === "caixa" ? inboxCount : count(x.type);
           if (x.k && x.k !== "caixa" && n === 0 && x.k !== filter.k) return null;
           return <Link key={x.k} href={`/memoria${x.k ? `?f=${x.k}` : ""}${q ? `${x.k ? "&" : "?"}q=${encodeURIComponent(q)}` : ""}`} aria-current={x.k === filter.k ? "page" : undefined}
-            className={cn("whitespace-nowrap rounded-xl border px-3 py-1.5 text-sm", x.k === filter.k ? "border-neon/40 bg-neon/10 text-white" : "border-line text-slate-400 hover:text-white", x.k === "caixa" && inboxCount > 0 && x.k !== filter.k && "border-amber-400/40 text-amber-100")}>{x.label} <span className="text-slate-500">{n}</span></Link>;
+            className={cn("whitespace-nowrap rounded-xl border px-3 py-1.5 text-sm", x.k === filter.k ? "border-neon/40 bg-neon/10 text-ink" : "border-line text-slate-400 hover:text-ink", x.k === "caixa" && inboxCount > 0 && x.k !== filter.k && "border-amber-400/40 text-amber-100")}>{x.label} <span className="text-slate-500">{n}</span></Link>;
         })}
       </nav>
 
       {tags.length > 0 && !q && (
-        <div className="flex flex-wrap gap-1.5">{tags.map((t) => <Link key={t.name} href={`/memoria?q=${encodeURIComponent("#" + t.name)}`} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-slate-300 hover:border-neon/40 hover:text-white">#{t.name} <span className="text-slate-500">{String(t.n)}</span></Link>)}</div>
+        <div className="flex flex-wrap gap-1.5">{tags.map((t) => <Link key={t.name} href={`/memoria?q=${encodeURIComponent("#" + t.name)}`} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-slate-300 hover:border-neon/40 hover:text-ink">#{t.name} <span className="text-slate-500">{String(t.n)}</span></Link>)}</div>
       )}
 
       {q && (
@@ -109,11 +109,11 @@ export default async function Memoria({ searchParams }: { searchParams: Promise<
               <div className="flex items-start gap-2">
                 {q && <span className="mt-0.5 font-mono text-xs text-neon">[{i + 1}]</span>}
                 <TypeIcon type={h.type} className="mt-0.5 size-4" />
-                <Link href={`/memoria/${h.id}`} className="min-w-0 flex-1 truncate font-medium text-white hover:text-neon">{h.title}</Link>
+                <Link href={`/memoria/${h.id}`} className="min-w-0 flex-1 truncate font-medium text-ink hover:text-neon">{h.title}</Link>
                 {h.isPinned && <Pin className="size-3.5 text-neon" aria-label="fixada" />}
               </div>
               <p className={cn("mt-2 line-clamp-4 break-words text-sm text-slate-400", (h.type === "SNIPPET" || h.type === "PROMPT") && "font-mono text-xs text-cyan-100/80")}>
-                {h.passage.map((s, k) => s.hit ? <mark key={k} className="rounded bg-neon/25 px-0.5 text-white">{s.t}</mark> : <span key={k}>{s.t}</span>)}
+                {h.passage.map((s, k) => s.hit ? <mark key={k} className="rounded bg-neon/25 px-0.5 text-ink">{s.t}</mark> : <span key={k}>{s.t}</span>)}
               </p>
               <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3 text-[11px] text-slate-500">
                 <span>{TYPE_LABEL[h.type]}</span><span>·</span><span>{dateBR(dayOf(h.updatedAt, timezone))}</span>

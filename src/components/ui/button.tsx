@@ -10,8 +10,8 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-gradient-to-r from-tech to-cyan-500 text-white shadow-[0_8px_30px_-10px_rgb(0_240_255/0.7)] hover:brightness-110",
-        ghost: "border border-line bg-white/[0.03] text-slate-200 hover:border-neon/40 hover:text-white",
-        subtle: "text-slate-400 hover:bg-white/[0.05] hover:text-white",
+        ghost: "border border-line bg-wash/[0.03] text-slate-200 hover:border-neon/40 hover:text-ink",
+        subtle: "text-slate-400 hover:bg-wash/[0.05] hover:text-ink",
         danger: "border border-rose-400/25 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20",
       },
       size: { sm: "h-8 px-3 text-xs", md: "h-10 px-4", lg: "h-12 px-5 text-base", icon: "size-10" },

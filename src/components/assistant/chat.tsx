@@ -11,6 +11,8 @@ import type { ActionCard as Card } from "@/server/domain/assistant/actions";
 import { cortexThinking } from "@/lib/cortex-activity";
 import { speak, stopSpeaking } from "@/lib/cortex-voice";
 import { useDictation } from "@/lib/use-dictation";
+import { setThemeMode, useTheme } from "@/lib/theme";
+import { parseThemeCommand, themeReply } from "@/lib/theme-command";
 import { cn } from "@/lib/utils";
 
 type Source = { n: number; id: string; titulo: string; link: string };
@@ -83,7 +85,7 @@ export function AssistantChat({ conversationId, initialMessages, enabled, compac
     prepareSendMessagesRequest: ({ id, messages }) => ({ body: { id, message: messages.at(-1) } }),
   }), []);
 
-  const { messages, sendMessage, status, error, stop, clearError } = useChat({
+  const { messages, sendMessage, setMessages, status, error, stop, clearError } = useChat({
     id: conversationId, messages: initialMessages, transport,
     onFinish: ({ message, isError, isAbort }) => {
       if (isError || isAbort || message.role !== "assistant") return;
@@ -100,15 +102,36 @@ export function AssistantChat({ conversationId, initialMessages, enabled, compac
   useEffect(() => () => stopSpeaking(), []);
   useEffect(() => { onCount?.(messages.length); }, [messages.length, onCount]);
 
+  const { effective } = useTheme();
+
+  /** Pedido de tema ("Cortex, modo claro"): troca na hora, neste aparelho, e só confirma depois de ver o tema aplicado. */
+  const runThemeCommand = (mode: "light" | "dark" | "system", said: string) => {
+    stopSpeaking(); clearError();
+    const applied = setThemeMode(mode);
+    const worked = mode === "system" || applied === mode;
+    const reply = worked ? themeReply(mode, applied) : "Não consegui trocar o tema agora. Use a lâmpada na lateral da tela.";
+    const id = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now() + Math.random()));
+    setMessages((prev) => [...prev, { id: id(), role: "user", parts: [{ type: "text", text: said }] }, { id: id(), role: "assistant", parts: [{ type: "text", text: reply }] }]);
+    setInput("");
+    if (readRef.current || handsFreeRef.current) void speak(reply, { onEnd: () => { if (handsFreeRef.current) dictation.start(); } });
+    else if (handsFreeRef.current) dictation.start();
+  };
+
   const send = (text: string) => {
     const t = text.trim();
+    if (!files.length && !busy) { const mode = parseThemeCommand(t); if (mode) { runThemeCommand(mode, t); return; } }
     if ((!t && !files.length) || busy || !enabled) return;
     stopSpeaking(); clearError();
     void sendMessage(files.length ? { text: t || "Lance este comprovante.", files } : { text: t });
     setInput(""); setFiles([]);
   };
 
-  const dictation = useDictation({ once: handsFree, onFinal: (t) => { if (handsFreeRef.current) send(t); else setInput((s) => (s ? `${s.trimEnd()} ` : "") + t); } });
+  // ditado comum: pedido de tema falado vale na hora (sem apertar enviar); o resto vira texto no campo
+  const dictation = useDictation({ once: handsFree, onFinal: (t) => {
+    if (handsFreeRef.current) { send(t); return; }
+    const mode = parseThemeCommand(t);
+    if (mode) runThemeCommand(mode, t); else setInput((s) => (s ? `${s.trimEnd()} ` : "") + t);
+  } });
   const startHandsFree = () => { setHandsFree(true); handsFreeRef.current = true; stopSpeaking(); dictation.start(); };
   const stopHandsFree = () => { setHandsFree(false); handsFreeRef.current = false; dictation.stop(); stopSpeaking(); };
 
@@ -119,7 +142,8 @@ export function AssistantChat({ conversationId, initialMessages, enabled, compac
           <div className="space-y-2 pt-2">
             <p className="text-center text-xs text-slate-500">Experimente:</p>
             <div className="flex flex-wrap justify-center gap-1.5">
-              {SUGGESTIONS.map((s) => <button key={s} type="button" disabled={!enabled} onClick={() => send(s)} className="rounded-full border border-line px-3 py-1 text-xs text-slate-300 hover:border-neon/40 hover:text-white disabled:opacity-50">{s}</button>)}
+              {SUGGESTIONS.map((s) => <button key={s} type="button" disabled={!enabled} onClick={() => send(s)} className="rounded-full border border-line px-3 py-1 text-xs text-slate-300 hover:border-neon/40 hover:text-ink disabled:opacity-50">{s}</button>)}
+              <button type="button" data-suggest-theme onClick={() => send(effective === "light" ? "Cortex, modo escuro" : "Cortex, modo claro")} className="rounded-full border border-line px-3 py-1 text-xs text-slate-300 hover:border-neon/40 hover:text-ink">{effective === "light" ? "Cortex, modo escuro" : "Cortex, modo claro"}</button>
             </div>
           </div>
         )}
@@ -127,7 +151,7 @@ export function AssistantChat({ conversationId, initialMessages, enabled, compac
           const sources = m.role === "assistant" ? sourcesOf(m) : [];
           return (
             <div key={m.id} data-role={m.role} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
-              <div className={cn("min-w-0 max-w-[92%] rounded-2xl px-3.5 py-2.5", m.role === "user" ? "bg-tech/25 text-white" : "border border-line bg-white/[0.03] text-slate-200")}>
+              <div className={cn("min-w-0 max-w-[92%] rounded-2xl px-3.5 py-2.5", m.role === "user" ? "bg-tech/25 text-ink" : "border border-line bg-wash/[0.03] text-slate-200")}>
                 {m.parts.map((p, i) => {
                   if (p.type === "text") return m.role === "assistant" ? <RichText key={i} text={(p as { text: string }).text} sources={sources} /> : <p key={i} className="whitespace-pre-wrap break-words">{(p as { text: string }).text}</p>;
                   if (p.type === "file") {
@@ -163,11 +187,12 @@ export function AssistantChat({ conversationId, initialMessages, enabled, compac
         <div ref={bottom} />
       </div>
 
-      {!enabled ? (
+      {!enabled && (
         <p className="mt-3 rounded-2xl border border-amber-400/25 bg-amber-500/10 p-3 text-xs text-amber-100">
-          A IA ainda não está ligada. Coloque <code className="font-mono">ANTHROPIC_API_KEY</code> ou <code className="font-mono">OPENAI_API_KEY</code> no servidor (arquivo .env ou Vercel → Settings → Environment Variables).
+          A IA ainda não está ligada. Coloque <code className="font-mono">ANTHROPIC_API_KEY</code> ou <code className="font-mono">OPENAI_API_KEY</code> no servidor (arquivo .env ou Vercel → Settings → Environment Variables). Enquanto isso, o Cortex já obedece pedidos de tema: “modo claro”, “modo escuro”.
         </p>
-      ) : (
+      )}
+      {(
         <form className="mt-3" onSubmit={(e) => { e.preventDefault(); send(input); }}>
           {files.length > 0 && (
             <div className="mb-2 flex gap-2">
@@ -180,14 +205,14 @@ export function AssistantChat({ conversationId, initialMessages, enabled, compac
               ))}
             </div>
           )}
-          <div className="flex items-end gap-1.5 rounded-2xl border border-line bg-white/[0.03] p-1.5 focus-within:border-neon/40">
+          <div className="flex items-end gap-1.5 rounded-2xl border border-line bg-wash/[0.03] p-1.5 focus-within:border-neon/40">
             <textarea id="cortex-input" value={input + (dictation.interim && !handsFree ? ` ${dictation.interim}` : "")} onChange={(e) => setInput(e.target.value)} rows={compact ? 1 : 2} maxLength={4000}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
-              placeholder={handsFree ? "Pode falar..." : "Pergunte ou peça algo ao Cortex"} aria-label="Mensagem para o Cortex"
-              className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-white placeholder:text-slate-500 focus:outline-none" />
+              placeholder={handsFree ? "Pode falar..." : enabled ? "Pergunte ou peça algo ao Cortex" : "Diga ou escreva: modo claro"} aria-label="Mensagem para o Cortex"
+              className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-2 py-2 text-ink placeholder:text-slate-500 focus:outline-none" />
             <input ref={photo} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden
               onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) { const part = await shrink(f).catch(() => null); if (part) setFiles((x) => [...x, part].slice(0, 2)); } }} />
-            <Button type="button" size="icon" variant="subtle" title="Foto de comprovante" aria-label="Foto de comprovante" onClick={() => photo.current?.click()}><Camera /></Button>
+            {enabled && <Button type="button" size="icon" variant="subtle" title="Foto de comprovante" aria-label="Foto de comprovante" onClick={() => photo.current?.click()}><Camera /></Button>}
             {dictation.supported && !handsFree && (
               <Button type="button" size="icon" variant="subtle" title={dictation.listening ? "Parar ditado" : "Ditar mensagem"} aria-label={dictation.listening ? "Parar ditado" : "Ditar mensagem"} onClick={dictation.toggle}
                 className={cn(dictation.listening && "text-rose-300")}>{dictation.listening ? <MicOff /> : <Mic />}</Button>
@@ -197,7 +222,7 @@ export function AssistantChat({ conversationId, initialMessages, enabled, compac
               : <Button type="submit" size="icon" title="Enviar" aria-label="Enviar" disabled={!input.trim() && !files.length}><Send /></Button>}
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-            <button type="button" onClick={toggleRead} className="inline-flex items-center gap-1.5 hover:text-white" aria-pressed={readAloud}>
+            <button type="button" onClick={toggleRead} className="inline-flex items-center gap-1.5 hover:text-ink" aria-pressed={readAloud}>
               {readAloud ? <Volume2 className="size-3.5 text-neon" /> : <VolumeX className="size-3.5" />}{readAloud ? "Lendo respostas em voz alta" : "Ler respostas em voz alta"}
             </button>
             {voiceMode && dictation.supported && (

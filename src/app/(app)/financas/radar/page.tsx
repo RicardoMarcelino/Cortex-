@@ -53,7 +53,7 @@ export default async function Radar({ searchParams }: { searchParams: Promise<{ 
         <Stat label="Despesa média (6 meses)" value={r.months.reduce((a, m) => a + m.expense, 0) / r.months.length} sub={cur.income > 0 ? `margem do mês: ${Math.round((cur.margin / cur.income) * 100)}%` : "sem receita no mês"} />
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Card title="Últimos 6 meses" className="xl:col-span-2"><MonthsChart data={r.months} /></Card>
         <Card title="Para onde foi o dinheiro">
           {r.categories.length === 0 ? <EmptyState>Sem despesas neste mês.</EmptyState> : (
@@ -74,7 +74,7 @@ export default async function Radar({ searchParams }: { searchParams: Promise<{ 
         </Card>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="O que aumentou" icon={<TrendingUp className="size-4" />}>
           {r.increased.length === 0 ? <EmptyState>Nenhuma categoria subiu 15% ou mais contra a média dos 3 meses anteriores.</EmptyState> : (
             <ul className="divide-y divide-line">
@@ -123,7 +123,7 @@ export default async function Radar({ searchParams }: { searchParams: Promise<{ 
                     <form action={recurringToBillAction}>
                       <input type="hidden" name="description" value={x.label} /><input type="hidden" name="amount" value={x.last} />
                       <input type="hidden" name="lastDate" value={x.lastDate} /><input type="hidden" name="categoryId" value={catId} />
-                      <ConfirmSubmit message={`Criar conta mensal "${x.label}" de ${money(x.last)}, com lembrete de vencimento?`} className="border border-line text-slate-300 hover:border-neon/40 hover:text-white">Virar conta mensal</ConfirmSubmit>
+                      <ConfirmSubmit message={`Criar conta mensal "${x.label}" de ${money(x.last)}, com lembrete de vencimento?`} className="border border-line text-slate-300 hover:border-neon/40 hover:text-ink">Virar conta mensal</ConfirmSubmit>
                     </form>
                   )}
                 </li>
@@ -133,10 +133,10 @@ export default async function Radar({ searchParams }: { searchParams: Promise<{ 
         )}
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card title="Pessoal x empresarial"><ScopeChart data={r.months} /></Card>
         <Card title="Projeção de caixa" action={
-          <span className="flex gap-1">{[3, 6].map((h) => <Link key={h} href={`/financas/radar?mes=${ym}&h=${h}`} className={cn("rounded-lg border px-2 py-1 text-xs", horizon === h ? "border-neon/40 text-white" : "border-line text-slate-500")}>{h} meses</Link>)}</span>
+          <span className="flex gap-1">{[3, 6].map((h) => <Link key={h} href={`/financas/radar?mes=${ym}&h=${h}`} className={cn("rounded-lg border px-2 py-1 text-xs", horizon === h ? "border-neon/40 text-ink" : "border-line text-slate-500")}>{h} meses</Link>)}</span>
         }>
           {negative && <p className="mb-3 flex items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-100"><AlertTriangle className="size-4" />No ritmo atual o saldo fica negativo em {monthLabel(negative.ym)}.</p>}
           <ProjectionChart data={r.projection} />
@@ -145,7 +145,7 @@ export default async function Radar({ searchParams }: { searchParams: Promise<{ 
               <thead><tr className="text-left text-slate-500"><th className="py-1">Mês</th><th className="text-right">Receita média</th><th className="text-right">Gasto variável</th><th className="text-right">Compromissos</th><th className="text-right">Saldo</th></tr></thead>
               <tbody className="divide-y divide-line">
                 {r.projection.map((p) => (
-                  <tr key={p.ym}><td className="py-1.5 text-slate-300">{monthLabel(p.ym)}</td><td className="text-right"><Money value={p.income + p.committedIncome} /></td><td className="text-right"><Money value={p.variableExpense} /></td><td className="text-right"><Money value={p.committedExpense} /></td><td className={cn("text-right font-semibold", p.balance < 0 ? "text-rose-300" : "text-white")}><Money value={p.balance} /></td></tr>
+                  <tr key={p.ym}><td className="py-1.5 text-slate-300">{monthLabel(p.ym)}</td><td className="text-right"><Money value={p.income + p.committedIncome} /></td><td className="text-right"><Money value={p.variableExpense} /></td><td className="text-right"><Money value={p.committedExpense} /></td><td className={cn("text-right font-semibold", p.balance < 0 ? "text-rose-300" : "text-ink")}><Money value={p.balance} /></td></tr>
                 ))}
               </tbody>
             </table>

@@ -62,12 +62,12 @@ export default async function Cartoes({ searchParams }: { searchParams: Promise<
           const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
           return (
             <Card key={c.id} title={c.name} icon={<CardIcon className="size-4" />} className={c.isActive ? "" : "opacity-60"}
-              action={<form action={archiveCardAction}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="active" value={c.isActive ? "0" : "1"} /><ConfirmSubmit className="text-slate-500 hover:text-white">{c.isActive ? "Arquivar" : "Reativar"}</ConfirmSubmit></form>}>
+              action={<form action={archiveCardAction}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="active" value={c.isActive ? "0" : "1"} /><ConfirmSubmit className="text-slate-500 hover:text-ink">{c.isActive ? "Arquivar" : "Reativar"}</ConfirmSubmit></form>}>
               <p className="text-xs text-slate-500">{c.lastFourDigits ? `final ${c.lastFourDigits} · ` : ""}fecha dia {c.closingDay} · vence dia {c.dueDay}{c.paymentAccount ? ` · paga pela ${c.paymentAccount.name}` : ""}{c.isDemo ? " · demo" : ""}</p>
               {limit > 0 && (
                 <div className="mt-3">
                   <div className="flex justify-between text-xs text-slate-400"><span>Limite usado</span><span className="tabular font-mono">{pct}% de <Money value={limit} /></span></div>
-                  <div className="mt-1 h-2 rounded-full bg-white/5"><div className={`h-2 rounded-full ${pct > 80 ? "bg-rose-400" : "bg-neon"}`} style={{ width: `${pct}%` }} /></div>
+                  <div className="mt-1 h-2 rounded-full bg-wash/5"><div className={`h-2 rounded-full ${pct > 80 ? "bg-rose-400" : "bg-neon"}`} style={{ width: `${pct}%` }} /></div>
                 </div>
               )}
               <ul className="mt-4 space-y-2">
@@ -81,10 +81,10 @@ export default async function Cartoes({ searchParams }: { searchParams: Promise<
                   return (
                     <li key={i.id} className="rounded-xl border border-line p-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Link href={`/financas/cartoes?fatura=${i.id}`} className="text-sm font-medium text-white hover:text-neon">{monthLabel(dateOnly(i.referenceMonth).slice(0, 7))}</Link>
+                        <Link href={`/financas/cartoes?fatura=${i.id}`} className="text-sm font-medium text-ink hover:text-neon">{monthLabel(dateOnly(i.referenceMonth).slice(0, 7))}</Link>
                         <Tag tone={tone}>{label}</Tag>
                         <span className="text-xs text-slate-500">vence {dateBR(due)}</span>
-                        <Money value={total} className="ml-auto text-sm text-white" />
+                        <Money value={total} className="ml-auto text-sm text-ink" />
                       </div>
                       {paidAmt > 0 && st !== "PAID" && <p className="mt-1 text-xs text-slate-500">Já pago: <Money value={paidAmt} /> · falta <Money value={rest} /></p>}
                       {st !== "PAID" && rest > 0 && (

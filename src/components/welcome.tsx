@@ -24,7 +24,7 @@ export function Welcome() {
 
   // Portal no <body>: elementos com backdrop-filter (o cartão de login) prenderiam o position: fixed.
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Boas-vindas ao CORTEX AI" className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-void lg:hidden"
+    <div role="dialog" aria-modal="true" aria-label="Boas-vindas ao CORTEX AI" className="keep-dark fixed inset-0 z-50 flex flex-col overflow-hidden bg-void lg:hidden"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/avatar/cortex-face.webp" alt="" className="absolute inset-x-0 top-0 h-[72%] w-full object-cover object-[50%_20%] animate-breathe [mask-image:linear-gradient(to_bottom,black_60%,transparent)]" />
@@ -32,12 +32,12 @@ export function Welcome() {
         <button onClick={close} className="rounded-full bg-black/30 px-3 py-1.5 text-sm text-slate-200 backdrop-blur">Pular</button>
       </div>
       <div key={i} className="relative mt-auto animate-fade-up px-7 pb-8">
-        <h1 className="text-[2rem] font-semibold leading-[1.15] text-white">{s.title}</h1>
+        <h1 className="text-[2rem] font-semibold leading-[1.15] text-ink">{s.title}</h1>
         <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-slate-300">{s.text}</p>
         <div className="mt-8 flex items-center justify-between">
           <div className="flex gap-1.5" aria-label={`Passo ${i + 1} de ${SLIDES.length}`}>
             {SLIDES.map((_, k) => (
-              <button key={k} onClick={() => setI(k)} aria-label={`Ir para o passo ${k + 1}`} className={cn("h-2 rounded-full transition-all", k === i ? "w-6 bg-neon" : "w-2 bg-white/30")} />
+              <button key={k} onClick={() => setI(k)} aria-label={`Ir para o passo ${k + 1}`} className={cn("h-2 rounded-full transition-all", k === i ? "w-6 bg-neon" : "w-2 bg-wash/30")} />
             ))}
           </div>
           <button onClick={() => (i < SLIDES.length - 1 ? setI(i + 1) : close())} aria-label={i < SLIDES.length - 1 ? "Próximo" : "Começar"}

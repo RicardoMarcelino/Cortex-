@@ -12,7 +12,7 @@ const COLS = ["TODO", "IN_PROGRESS", "BLOCKED", "DONE"] as const;
 const PRIO = { URGENT: ["bg-rose-400", "urgente"], HIGH: ["bg-amber-400", "alta"], MEDIUM: ["bg-sky-400", "média"], LOW: ["bg-slate-500", "baixa"] } as Record<string, [string, string]>;
 
 function Move({ id, to, children, title }: { id: string; to: string; children: React.ReactNode; title: string }) {
-  return <form action={moveTaskAction}><input type="hidden" name="id" value={id} /><input type="hidden" name="status" value={to} /><ConfirmSubmit title={title} className="text-slate-400 hover:bg-white/5 hover:text-white">{children}</ConfirmSubmit></form>;
+  return <form action={moveTaskAction}><input type="hidden" name="id" value={id} /><input type="hidden" name="status" value={to} /><ConfirmSubmit title={title} className="text-slate-400 hover:bg-wash/5 hover:text-ink">{children}</ConfirmSubmit></form>;
 }
 
 export function TaskBoard({ tasks, slug, today }: { tasks: BoardTask[]; slug: string; today: string }) {
@@ -21,8 +21,8 @@ export function TaskBoard({ tasks, slug, today }: { tasks: BoardTask[]; slug: st
       {COLS.map((col, ci) => {
         const list = tasks.filter((t) => t.status === col);
         return (
-          <section key={col} aria-label={TASK_LABEL[col]} className={cn("rounded-2xl border border-line bg-white/[0.015] p-3", col === "BLOCKED" && list.length && "border-amber-400/30")}>
-            <h3 className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">{TASK_LABEL[col]}<span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] text-slate-300">{list.length}</span></h3>
+          <section key={col} aria-label={TASK_LABEL[col]} className={cn("rounded-2xl border border-line bg-wash/[0.015] p-3", col === "BLOCKED" && list.length && "border-amber-400/30")}>
+            <h3 className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">{TASK_LABEL[col]}<span className="rounded-full bg-wash/5 px-2 py-0.5 text-[10px] text-slate-300">{list.length}</span></h3>
             <ul className="space-y-2">
               {list.length === 0 && <li className="rounded-xl border border-dashed border-line px-3 py-4 text-center text-xs text-slate-600">vazio</li>}
               {(col === "DONE" ? list.slice(0, 15) : list).map((t) => {

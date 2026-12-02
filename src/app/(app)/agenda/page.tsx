@@ -38,18 +38,18 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
   const lastSync = conns.map((c) => c.lastSyncedAt).filter(Boolean).sort().at(-1) as Date | undefined;
   const syncError = conns.find((c) => c.integration.lastError || c.integration.status !== "active")?.integration;
   const href = (o: { v?: View; d?: string }) => `/agenda?v=${o.v ?? view}&d=${o.d ?? d}`;
-  const nav = "grid size-9 place-items-center rounded-xl border border-line text-slate-300 hover:border-neon/40 hover:text-white";
+  const nav = "grid size-9 place-items-center rounded-xl border border-line text-slate-300 hover:border-neon/40 hover:text-ink";
 
   return (
     <div>
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-neon/80">Módulo C</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">Agenda Inteligente</h1>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">Agenda Inteligente</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {conns.length > 0 ? <SyncButton lastSync={lastSync?.toISOString() ?? null} pending={pending} /> : (
-            <Link href="/agenda/conexoes" className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm text-slate-300 hover:border-neon/40 hover:text-white"><Link2 className="size-4" />Conectar Google Agenda</Link>
+            <Link href="/agenda/conexoes" className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm text-slate-300 hover:border-neon/40 hover:text-ink"><Link2 className="size-4" />Conectar Google Agenda</Link>
           )}
           <Link href={`/agenda/evento/novo?d=${view === "semana" || view === "mes" ? (d >= range[0] && d <= range[1] ? d : range[0]) : d}`} className="inline-flex h-10 items-center gap-2 rounded-xl bg-neon px-4 text-sm font-medium text-abyss shadow-neon hover:brightness-110"><CalendarPlus className="size-4" />Novo evento</Link>
         </div>
@@ -60,12 +60,12 @@ export default async function Agenda({ searchParams }: { searchParams: Promise<{
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Link href={href({ d: step(-1) })} className={nav} aria-label="Anterior"><ChevronLeft className="size-4" /></Link>
-          <Link href={href({ d: today })} className="h-9 rounded-xl border border-line px-3 text-sm leading-9 text-slate-300 hover:border-neon/40 hover:text-white">Hoje</Link>
+          <Link href={href({ d: today })} className="h-9 rounded-xl border border-line px-3 text-sm leading-9 text-slate-300 hover:border-neon/40 hover:text-ink">Hoje</Link>
           <Link href={href({ d: step(1) })} className={nav} aria-label="Próximo"><ChevronRight className="size-4" /></Link>
-          <h2 className="ml-1 text-base font-medium text-white">{label.charAt(0).toUpperCase() + label.slice(1)}</h2>
+          <h2 className="ml-1 text-base font-medium text-ink">{label.charAt(0).toUpperCase() + label.slice(1)}</h2>
         </div>
         <nav aria-label="Visualização" className="flex rounded-xl border border-line p-0.5">
-          {VIEWS.map((x) => <Link key={x.v} href={href({ v: x.v })} aria-current={x.v === view ? "page" : undefined} className={cn("rounded-lg px-3 py-1.5 text-sm", x.v === view ? "bg-neon/15 text-white" : "text-slate-400 hover:text-white")}>{x.label}</Link>)}
+          {VIEWS.map((x) => <Link key={x.v} href={href({ v: x.v })} aria-current={x.v === view ? "page" : undefined} className={cn("rounded-lg px-3 py-1.5 text-sm", x.v === view ? "bg-neon/15 text-ink" : "text-slate-400 hover:text-ink")}>{x.label}</Link>)}
         </nav>
       </div>
 

@@ -35,6 +35,8 @@ export function AssistantPanel({ initialOpen, firstName }: { initialOpen: boolea
     } catch { setFailed(true); }
   };
   const focus = path?.startsWith("/assistente") ?? false;
+  // a lâmpada de tema encosta na borda do painel (ver .theme-lamp no globals.css)
+  useEffect(() => { document.documentElement.dataset.rail = focus ? "none" : open ? "open" : "closed"; return () => { delete document.documentElement.dataset.rail; }; }, [focus, open]);
   useEffect(() => { if (open && !conv && !focus) void load(); }, [open, conv, focus]);
   // ao voltar do modo foco, recarrega (a conversa pode ter mudado lá)
   useEffect(() => { if (!focus) setConv(null); }, [focus]);
@@ -68,7 +70,7 @@ export function AssistantPanel({ initialOpen, firstName }: { initialOpen: boolea
       </header>
 
       <CortexAvatar className={cn("mx-auto mt-1 aspect-[4/5] shrink-0 transition-all duration-500", empty ? "w-full max-w-[280px]" : "w-[150px]")} priority />
-      {empty && <p className="-mt-6 text-center text-lg font-medium text-white">Olá, {firstName}.</p>}
+      {empty && <p className="-mt-6 text-center text-lg font-medium text-ink">Olá, {firstName}.</p>}
 
       <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 pt-2">
         {conv ? (

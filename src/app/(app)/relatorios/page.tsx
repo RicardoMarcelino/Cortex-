@@ -17,7 +17,7 @@ export default async function Relatorios() {
     <div className="space-y-5">
       <header>
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-neon/80">Módulo H</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">Relatórios</h1>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">Relatórios</h1>
         <p className="mt-1 text-sm text-slate-400">Resumo do dia, revisão da semana, finanças e projetos do mês. Os números vêm direto dos seus registros.</p>
       </header>
 
@@ -29,7 +29,7 @@ export default async function Relatorios() {
               {REPORT_KINDS.map((k, i) => (
                 <label key={k.kind} className="flex cursor-pointer gap-3 rounded-xl border border-line p-3 has-[:checked]:border-neon/40 has-[:checked]:bg-neon/[0.05]">
                   <input type="radio" name="kind" value={k.kind} defaultChecked={i === 0} className="mt-1 accent-cyan-400" />
-                  <span><span className="block text-sm text-white">{k.label}</span><span className="block text-xs text-slate-500">{k.hint}</span></span>
+                  <span><span className="block text-sm text-ink">{k.label}</span><span className="block text-xs text-slate-500">{k.hint}</span></span>
                 </label>
               ))}
             </fieldset>
@@ -49,7 +49,7 @@ export default async function Relatorios() {
             <ul className="divide-y divide-line">
               {reports.map((r) => (
                 <li key={r.id}>
-                  <Link href={`/relatorios/${r.id}`} className="flex items-center gap-3 py-3 hover:text-white">
+                  <Link href={`/relatorios/${r.id}`} className="flex items-center gap-3 py-3 hover:text-ink">
                     <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-neon/10 text-neon">{r.trigger === "SCHEDULED" ? <CalendarClock className="size-4" /> : <FileBarChart className="size-4" />}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm text-slate-100">{r.title}</span>

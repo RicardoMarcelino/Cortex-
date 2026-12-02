@@ -4,6 +4,8 @@ import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/pwa/sw-register";
 import { FxRoot } from "@/components/fx/fx-root";
+import { ThemeLamp } from "@/components/theme/theme-lamp";
+import { THEME_INIT_SCRIPT } from "@/lib/theme-shared";
 
 export const metadata: Metadata = {
   title: { default: "CORTEX AI", template: "%s · CORTEX AI" },
@@ -18,9 +20,10 @@ export const viewport: Viewport = { themeColor: "#050811", width: "device-width"
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className="dark">
-      <body className="min-h-dvh bg-[#050811] font-sans text-slate-200 antialiased"><FxRoot />
-        <ServiceWorkerRegister />{children}</body>
+    <html lang="pt-BR" className="dark" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} /></head>
+      <body className="min-h-dvh bg-void font-sans text-slate-200 antialiased"><FxRoot />
+        <ServiceWorkerRegister />{children}<ThemeLamp /></body>
     </html>
   );
 }

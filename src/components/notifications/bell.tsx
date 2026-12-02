@@ -40,7 +40,7 @@ export function BellLink() {
   const on = path.startsWith("/notificacoes");
   return (
     <Link href="/notificacoes" aria-label={n ? `Avisos: ${n} não lidos` : "Avisos"} aria-current={on ? "page" : undefined}
-      className={cn("relative grid size-10 place-items-center rounded-full border border-line bg-white/[0.04] text-slate-200", on && "border-neon/40 text-neon")}>
+      className={cn("relative grid size-10 place-items-center rounded-full border border-line bg-wash/[0.04] text-slate-200", on && "border-neon/40 text-neon")}>
       <Bell className="size-[18px]" />
       {n > 0 && <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold leading-5 text-white">{n > 99 ? "99+" : n}</span>}
     </Link>

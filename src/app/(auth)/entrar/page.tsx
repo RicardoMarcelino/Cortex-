@@ -21,7 +21,7 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <Welcome />
-      <h1 className="text-xl font-semibold text-white">Entrar no Cortex</h1>
+      <h1 className="text-xl font-semibold text-ink">Entrar no Cortex</h1>
       <p className="mb-6 mt-1 text-sm text-slate-400">Seu centro de comando pessoal e empresarial.</p>
 
       {error && <p role="alert" className="mb-4 rounded-lg border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{ERRORS[error] ?? "Não foi possível entrar. Tente novamente."}</p>}

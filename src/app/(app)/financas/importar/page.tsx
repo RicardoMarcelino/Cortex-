@@ -33,7 +33,7 @@ export default async function Importar({ searchParams }: { searchParams: Promise
     return (
       <Card title={`Conferir importação · ${batch.fileName}`} icon={<FileUp className="size-4" />} action={<Link href="/financas/importar" className="text-xs text-neon">Cancelar</Link>}>
         <p className="mb-4 text-sm text-slate-400">
-          Destino: <b className="text-white">{target}</b> · {p.rows.length} linhas lidas · {valid.length} prontas para importar
+          Destino: <b className="text-ink">{target}</b> · {p.rows.length} linhas lidas · {valid.length} prontas para importar
           {batch.rowsDuplicate > 0 && ` · ${batch.rowsDuplicate} já importadas antes (ignoradas)`}
           {p.errors.length > 0 && ` · ${p.errors.length} linhas com erro`}. Nada foi lançado ainda: confira as categorias e confirme.
         </p>

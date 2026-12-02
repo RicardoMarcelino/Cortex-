@@ -1,3 +1,5 @@
+/* Estes links levam a rotas de API que redirecionam para o Google: precisam de navegação completa, não de <Link>. */
+/* eslint-disable @next/next/no-html-link-for-pages */
 import Link from "next/link";
 import { CalendarCheck2, Link2, ShieldCheck, Unplug } from "lucide-react";
 import { db } from "@/server/db";
@@ -64,12 +66,12 @@ export default async function Conexoes({ searchParams }: { searchParams: Promise
         ) : integrations.map((it) => (
           <div key={it.id} className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm text-white">{it.externalAccount}</span>
+              <span className="text-sm text-ink">{it.externalAccount}</span>
               <Tag tone={it.status === "active" ? "green" : "red"}>{it.status === "active" ? "conectado" : "precisa reconectar"}</Tag>
               <span className="ml-auto"><SyncButton lastSync={lastSync?.toISOString() ?? null} pending={pending} /></span>
             </div>
             {it.lastError && <p className="rounded-lg border border-rose-400/25 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">Último problema: {it.lastError}</p>}
-            {it.status !== "active" && <a href="/api/integracoes/google/conectar" className="inline-flex h-9 items-center gap-2 rounded-xl border border-neon/40 px-3 text-sm text-white"><Link2 className="size-4" />Reconectar</a>}
+            {it.status !== "active" && <a href="/api/integracoes/google/conectar" className="inline-flex h-9 items-center gap-2 rounded-xl border border-neon/40 px-3 text-sm text-ink"><Link2 className="size-4" />Reconectar</a>}
             <div>
               <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">Agendas desta conta</p>
               <ul className="divide-y divide-line rounded-xl border border-line">
@@ -78,7 +80,7 @@ export default async function Conexoes({ searchParams }: { searchParams: Promise
                     <span className="flex-1 text-slate-200">{c.name}</span>
                     {c.isPrimary ? <Tag tone="cyan">principal · novos eventos vão para cá</Tag> : (
                       <form action={toggleCalendarAction}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="on" value={c.syncEnabled ? "0" : "1"} />
-                        <ConfirmSubmit className={c.syncEnabled ? "border border-emerald-400/30 text-emerald-200" : "border border-line text-slate-400 hover:text-white"}>{c.syncEnabled ? "Mostrando no Cortex" : "Mostrar no Cortex"}</ConfirmSubmit></form>
+                        <ConfirmSubmit className={c.syncEnabled ? "border border-emerald-400/30 text-emerald-200" : "border border-line text-slate-400 hover:text-ink"}>{c.syncEnabled ? "Mostrando no Cortex" : "Mostrar no Cortex"}</ConfirmSubmit></form>
                     )}
                   </li>
                 ))}
@@ -88,7 +90,7 @@ export default async function Conexoes({ searchParams }: { searchParams: Promise
               <form action={pushExistingAction} className="rounded-xl border border-line p-3 text-sm text-slate-300">
                 <input type="hidden" name="since" value={startOfDayIn(today, timezone).getTime()} />
                 Você tem {localCount} evento(s) de hoje em diante que estão só no Cortex.
-                <ConfirmSubmit message={`Enviar ${localCount} evento(s) para o seu Google Agenda?`} className="ml-2 border border-neon/40 text-white hover:bg-neon/10">Enviar para o Google</ConfirmSubmit>
+                <ConfirmSubmit message={`Enviar ${localCount} evento(s) para o seu Google Agenda?`} className="ml-2 border border-neon/40 text-ink hover:bg-neon/10">Enviar para o Google</ConfirmSubmit>
               </form>
             )}
             <form action={disconnectGoogleAction} className="border-t border-line pt-4">

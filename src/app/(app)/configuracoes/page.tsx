@@ -32,7 +32,7 @@ export default async function Ajustes() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Ajustes</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-ink">Ajustes</h1>
         <p className="mt-1 text-sm text-slate-400">{user.email} · conta criada em {fmt(user.createdAt, tz)}</p>
       </header>
 

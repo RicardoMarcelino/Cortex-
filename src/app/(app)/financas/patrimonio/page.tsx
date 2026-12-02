@@ -40,7 +40,7 @@ export default async function Patrimonio() {
       </section>
 
       <Card title="Evolução mês a mês" action={
-        <form action={snapshotNetWorthAction}><ConfirmSubmit className="border border-line text-slate-300 hover:border-neon/40 hover:text-white"><Camera className="size-3.5" />{thisMonth ? "Atualizar foto do mês" : "Registrar foto do mês"}</ConfirmSubmit></form>
+        <form action={snapshotNetWorthAction}><ConfirmSubmit className="border border-line text-slate-300 hover:border-neon/40 hover:text-ink"><Camera className="size-3.5" />{thisMonth ? "Atualizar foto do mês" : "Registrar foto do mês"}</ConfirmSubmit></form>
       }>
         {snaps.length < 2 ? <EmptyState>{snaps.length === 0 ? "Registre a foto do mês para começar o histórico." : "Já tem a foto deste mês. O gráfico aparece a partir do segundo mês."} A partir da Etapa 9 isso acontece sozinho no fim de cada mês.</EmptyState>
           : <NetWorthChart data={snaps.map((s) => ({ ym: dateOnly(s.month).slice(0, 7), netWorth: Number(s.netWorth) }))} />}
@@ -56,7 +56,7 @@ export default async function Patrimonio() {
                   <li key={i.id} className="py-3">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="flex-1 text-slate-100">{i.name}</span><Tag>{INV[i.type]}</Tag>{i.isDemo && <Tag tone="amber">demo</Tag>}
-                      <Money value={Number(i.currentValue)} className="text-white" />
+                      <Money value={Number(i.currentValue)} className="text-ink" />
                     </div>
                     <p className="mt-0.5 text-xs text-slate-500">Aplicado {money(Number(i.investedAmount))} · <span className={gain >= 0 ? "text-emerald-300" : "text-rose-300"}>{gain >= 0 ? "+" : "−"}{money(Math.abs(gain))}</span>{i.institution ? ` · ${i.institution}` : ""}</p>
                     <div className="mt-2 flex flex-wrap items-start gap-1.5">
@@ -93,7 +93,7 @@ export default async function Patrimonio() {
                     <li key={d.id} className="py-3">
                       <div className="flex items-center gap-2 text-sm"><span className="flex-1 text-slate-100">{d.creditor}</span>{d.scope === "BUSINESS" && <Tag tone="cyan">empresa</Tag>}{d.isDemo && <Tag tone="amber">demo</Tag>}<Money value={Number(d.outstanding)} className="text-rose-200" /></div>
                       <p className="mt-0.5 text-xs text-slate-500">{paidPct}% quitado{d.installmentAmount ? ` · parcela ${money(Number(d.installmentAmount))}` : ""}{d.installmentsLeft ? ` · ${d.installmentsLeft} restantes` : ""}{Number(d.monthlyInterest) > 0 ? ` · juros ${Number(d.monthlyInterest).toLocaleString("pt-BR")}% a.m.` : ""}</p>
-                      <div className="mt-1 h-1.5 rounded-full bg-white/5"><div className="h-1.5 rounded-full bg-emerald-400" style={{ width: `${Math.max(0, paidPct)}%` }} /></div>
+                      <div className="mt-1 h-1.5 rounded-full bg-wash/5"><div className="h-1.5 rounded-full bg-emerald-400" style={{ width: `${Math.max(0, paidPct)}%` }} /></div>
                       <ActionForm action={payDebtAction} className="mt-2 flex flex-wrap items-center gap-1.5">
                         <input type="hidden" name="id" value={d.id} />
                         <input name="amount" required inputMode="decimal" defaultValue={d.installmentAmount ? Number(d.installmentAmount).toFixed(2).replace(".", ",") : ""} placeholder="Valor pago" aria-label="Valor pago" className={`${inputCls} h-8 w-28 text-xs`} />

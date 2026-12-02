@@ -66,7 +66,7 @@ export function EventForm({ defaults, projects, recurring, occurrence, connected
           {WEEK.map(([d, l]) => {
             const checked = v.byDay.length ? v.byDay.includes(d) : d === dow;
             return (
-              <label key={d} title={WEEK_FULL[d]} className={cn("grid size-9 cursor-pointer place-items-center rounded-full border text-xs", checked ? "border-neon bg-neon/20 text-white" : "border-line text-slate-400")}>
+              <label key={d} title={WEEK_FULL[d]} className={cn("grid size-9 cursor-pointer place-items-center rounded-full border text-xs", checked ? "border-neon bg-neon/20 text-ink" : "border-line text-slate-400")}>
                 <input type="checkbox" name="byDay" value={d} checked={checked} onChange={(e) => set("byDay", e.target.checked ? [...new Set([...(v.byDay.length ? v.byDay : [dow]), d])] : (v.byDay.length ? v.byDay : [dow]).filter((x) => x !== d))} className="sr-only" aria-label={WEEK_FULL[d]} />{l}
               </label>
             );
@@ -89,7 +89,7 @@ export function EventForm({ defaults, projects, recurring, occurrence, connected
         <div className="flex flex-wrap gap-1.5">
           {REMINDERS.map(([m, l]) => {
             const checked = v.reminders.includes(m);
-            return <label key={m} className={cn("cursor-pointer rounded-full border px-3 py-1 text-xs", checked ? "border-neon bg-neon/15 text-white" : "border-line text-slate-400")}><input type="checkbox" name="reminder" value={m} checked={checked} onChange={(e) => set("reminders", e.target.checked ? [...v.reminders, m].slice(0, 5) : v.reminders.filter((x) => x !== m))} className="sr-only" />{l}</label>;
+            return <label key={m} className={cn("cursor-pointer rounded-full border px-3 py-1 text-xs", checked ? "border-neon bg-neon/15 text-ink" : "border-line text-slate-400")}><input type="checkbox" name="reminder" value={m} checked={checked} onChange={(e) => set("reminders", e.target.checked ? [...v.reminders, m].slice(0, 5) : v.reminders.filter((x) => x !== m))} className="sr-only" />{l}</label>;
           })}
         </div>
         <p className="mt-1.5 text-[11px] text-slate-500">{connected ? "Os lembretes vão junto para o Google Agenda e tocam no seu celular." : "Conecte o Google Agenda para os lembretes tocarem no celular. Os avisos do próprio Cortex chegam na Etapa 9."}</p>

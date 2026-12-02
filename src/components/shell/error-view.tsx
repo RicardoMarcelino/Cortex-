@@ -20,7 +20,7 @@ export function ErrorView({ error, reset, compact }: { error: Error & { digest?:
         <button type="button" onClick={reset} className="inline-flex h-10 items-center gap-2 rounded-xl border border-neon/40 bg-neon/10 px-4 text-sm text-neon transition hover:bg-neon/20">
           <RotateCcw className="size-4" /> Tentar de novo
         </button>
-        <Link href="/" className="inline-flex h-10 items-center rounded-xl border border-line px-4 text-sm text-slate-300 transition hover:bg-white/5">Ir para o início</Link>
+        <Link href="/" className="inline-flex h-10 items-center rounded-xl border border-line px-4 text-sm text-slate-300 transition hover:bg-wash/5">Ir para o início</Link>
       </div>
     </div>
   );

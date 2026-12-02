@@ -72,7 +72,7 @@ export function TransactionForm({ options, today, defaults = {}, onSaved }: { op
     <div className="space-y-4">
       {!editing && (
         <div className="rounded-2xl border border-neon/20 bg-neon/[0.04] p-4">
-          <label htmlFor="quick" className="mb-2 flex items-center gap-2 text-sm font-medium text-white"><Sparkles className="size-4 text-neon" />Lançamento rápido</label>
+          <label htmlFor="quick" className="mb-2 flex items-center gap-2 text-sm font-medium text-ink"><Sparkles className="size-4 text-neon" />Lançamento rápido</label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <textarea id="quick" value={quick} onChange={(e) => setQuick(e.target.value)} rows={quick.includes("\n") ? 4 : 1}
               placeholder='Ex.: "gastei 150 de combustível ontem" ou cole o texto de um comprovante'

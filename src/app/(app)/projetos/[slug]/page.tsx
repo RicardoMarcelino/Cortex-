@@ -68,14 +68,14 @@ export default async function Projeto({ params, searchParams }: { params: Promis
       <header className="flex flex-wrap items-start gap-3">
         <span className="mt-2 size-3.5 rounded-full" style={{ background: p.color, boxShadow: `0 0 14px ${p.color}` }} />
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-semibold tracking-tight text-white">{p.name}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-ink">{p.name}</h1>
           <p className="mt-1 text-sm text-slate-400">{STATUS_LABEL[p.status]} · {p.category}{p.dueDate ? ` · prazo ${dateBR(dateOnly(p.dueDate))}` : ""}{p.isDemo ? " · demo" : ""}</p>
         </div>
         <HealthBadge level={card.health.level} />
       </header>
 
       <nav aria-label="Seções do projeto" className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        {TABS.map((t) => <Link key={t.k} href={`/projetos/${slug}?aba=${t.k}`} aria-current={t.k === tab ? "page" : undefined} className={cn("whitespace-nowrap rounded-xl border px-3.5 py-2 text-sm", t.k === tab ? "border-neon/40 bg-neon/10 text-white shadow-neon" : "border-line text-slate-400 hover:text-white")}>{t.label}{t.k === "tarefas" && open.length ? ` (${open.length})` : ""}</Link>)}
+        {TABS.map((t) => <Link key={t.k} href={`/projetos/${slug}?aba=${t.k}`} aria-current={t.k === tab ? "page" : undefined} className={cn("whitespace-nowrap rounded-xl border px-3.5 py-2 text-sm", t.k === tab ? "border-neon/40 bg-neon/10 text-ink shadow-neon" : "border-line text-slate-400 hover:text-ink")}>{t.label}{t.k === "tarefas" && open.length ? ` (${open.length})` : ""}</Link>)}
       </nav>
 
       {tab === "visao" && await Overview()}
@@ -100,10 +100,10 @@ export default async function Projeto({ params, searchParams }: { params: Promis
     return (
       <div className="space-y-5">
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="glass rounded-2xl p-4"><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Progresso</p><p className="tabular mt-2 font-mono text-xl font-semibold text-white">{card.progress.pct}%</p><div className="mt-2"><Progress pct={card.progress.pct} color={p!.color} label="Progresso" /></div><p className="mt-1 text-xs text-slate-500">{card.progress.done} de {card.progress.total} tarefas</p></div>
-          <div className="glass rounded-2xl p-4"><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Em aberto</p><p className="tabular mt-2 font-mono text-xl font-semibold text-white">{open.length}</p><p className="mt-1 text-xs text-slate-500">{late.length ? <span className="text-rose-300">{late.length} atrasada(s)</span> : "nenhuma atrasada"}</p></div>
+          <div className="glass rounded-2xl p-4"><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Progresso</p><p className="tabular mt-2 font-mono text-xl font-semibold text-ink">{card.progress.pct}%</p><div className="mt-2"><Progress pct={card.progress.pct} color={p!.color} label="Progresso" /></div><p className="mt-1 text-xs text-slate-500">{card.progress.done} de {card.progress.total} tarefas</p></div>
+          <div className="glass rounded-2xl p-4"><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Em aberto</p><p className="tabular mt-2 font-mono text-xl font-semibold text-ink">{open.length}</p><p className="mt-1 text-xs text-slate-500">{late.length ? <span className="text-rose-300">{late.length} atrasada(s)</span> : "nenhuma atrasada"}</p></div>
           <Stat label="Resultado" value={card.income - card.expense} tone={card.income - card.expense >= 0 ? "in" : "out"} sub={`receitas ${money(card.income)} · custos ${money(card.expense)}`} />
-          <div className="glass rounded-2xl p-4"><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Próxima fase</p><p className="mt-2 truncate text-base font-medium text-white">{card.nextMilestone?.name ?? "—"}</p><p className="mt-1 text-xs text-slate-500">{card.nextMilestone?.dueDate ? `até ${dateBR(card.nextMilestone.dueDate)}` : "sem data"}</p></div>
+          <div className="glass rounded-2xl p-4"><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">Próxima fase</p><p className="mt-2 truncate text-base font-medium text-ink">{card.nextMilestone?.name ?? "—"}</p><p className="mt-1 text-xs text-slate-500">{card.nextMilestone?.dueDate ? `até ${dateBR(card.nextMilestone.dueDate)}` : "sem data"}</p></div>
         </section>
         {card.health.signals.length > 0 && (
           <ul className="space-y-1.5">{card.health.signals.map((s) => <li key={s.code} className={cn("rounded-xl border px-3 py-2 text-sm", s.tone === "red" ? "border-rose-400/30 bg-rose-500/10 text-rose-100" : s.tone === "amber" ? "border-amber-400/30 bg-amber-500/10 text-amber-100" : "border-neon/25 bg-neon/[0.06] text-cyan-50")}>{s.text}</li>)}</ul>
@@ -155,12 +155,12 @@ export default async function Projeto({ params, searchParams }: { params: Promis
               <li key={m.id} className={cn("glass rounded-2xl p-4", m.completedAt && "opacity-70")}>
                 <div className="flex flex-wrap items-center gap-2">
                   <Flag className={cn("size-4", m.completedAt ? "text-emerald-300" : "text-neon")} />
-                  <span className="font-medium text-white">{i + 1}. {m.name}</span>
+                  <span className="font-medium text-ink">{i + 1}. {m.name}</span>
                   {m.completedAt ? <Tag tone="green">concluída</Tag> : due && due < today ? <Tag tone="red">atrasada</Tag> : null}
                   {due && <span className="text-xs text-slate-500">até {dateBR(due)}</span>}
                   <span className="ml-auto flex items-center gap-0.5">
-                    <form action={moveMilestoneAction}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="dir" value="-1" /><ConfirmSubmit title="Subir" className="text-slate-400 hover:text-white"><ArrowUp className="size-3.5" /></ConfirmSubmit></form>
-                    <form action={moveMilestoneAction}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="dir" value="1" /><ConfirmSubmit title="Descer" className="text-slate-400 hover:text-white"><ArrowDown className="size-3.5" /></ConfirmSubmit></form>
+                    <form action={moveMilestoneAction}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="dir" value="-1" /><ConfirmSubmit title="Subir" className="text-slate-400 hover:text-ink"><ArrowUp className="size-3.5" /></ConfirmSubmit></form>
+                    <form action={moveMilestoneAction}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="dir" value="1" /><ConfirmSubmit title="Descer" className="text-slate-400 hover:text-ink"><ArrowDown className="size-3.5" /></ConfirmSubmit></form>
                     <form action={toggleMilestoneAction}><input type="hidden" name="id" value={m.id} /><ConfirmSubmit title={m.completedAt ? "Reabrir fase" : "Concluir fase"} message={!m.completedAt && done < mt.length ? `Ainda há ${mt.length - done} tarefa(s) em aberto nesta fase. Concluir mesmo assim?` : undefined} className="text-slate-400 hover:text-emerald-300">{m.completedAt ? <RotateCcw className="size-3.5" /> : <Check className="size-3.5" />}</ConfirmSubmit></form>
                     <form action={deleteMilestoneAction}><input type="hidden" name="id" value={m.id} /><ConfirmSubmit title="Excluir fase" message={`Excluir a fase "${m.name}" definitivamente? As ${mt.length} tarefa(s) dela continuam no projeto, sem fase.`} className="text-slate-500 hover:text-rose-300"><Trash2 className="size-3.5" /></ConfirmSubmit></form>
                   </span>
@@ -209,7 +209,7 @@ export default async function Projeto({ params, searchParams }: { params: Promis
             <li key={d.id} className="glass rounded-2xl p-4">
               <div className="flex flex-wrap items-center gap-2"><Tag tone={tone}>{label}</Tag><span className="text-xs text-slate-500">{dateBR(d.decidedAt.toISOString().slice(0, 10), { day: "2-digit", month: "short", year: "numeric" })}</span>
                 <form action={deleteDecisionAction} className="ml-auto"><input type="hidden" name="id" value={d.id} /><ConfirmSubmit title="Excluir registro" message="Excluir este registro do diário definitivamente?" className="text-slate-500 hover:text-rose-300"><Trash2 className="size-3.5" /></ConfirmSubmit></form></div>
-              <p className="mt-2 font-medium text-white">{title}</p>
+              <p className="mt-2 font-medium text-ink">{title}</p>
               {d.rationale && <p className="mt-1 whitespace-pre-line text-sm text-slate-400">{d.rationale}</p>}
             </li>
           ); })}</ol>
@@ -251,7 +251,7 @@ export default async function Projeto({ params, searchParams }: { params: Promis
           {p!.members.length === 0 ? <EmptyState>Só você por enquanto. Adicione sócios, freelancers ou clientes para atribuir tarefas.</EmptyState> : (
             <ul className="divide-y divide-line">{p!.members.map((m) => (
               <li key={m.id} className="flex items-center gap-2 py-2.5 text-sm">
-                <span className="grid size-8 place-items-center rounded-full bg-white/5 text-xs text-slate-300">{m.name.slice(0, 1).toUpperCase()}</span>
+                <span className="grid size-8 place-items-center rounded-full bg-wash/5 text-xs text-slate-300">{m.name.slice(0, 1).toUpperCase()}</span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-slate-100">{m.name}</span><span className="text-xs text-slate-500">{[m.role, m.email].filter(Boolean).join(" · ")}</span></span>
                 <span className="text-xs text-slate-500">{tasks.filter((t) => t.assignee === m.name && !["DONE", "CANCELED"].includes(t.status)).length} tarefa(s)</span>
                 <form action={removeMemberAction}><input type="hidden" name="id" value={m.id} /><ConfirmSubmit title="Remover" message={`Remover ${m.name} do projeto? As tarefas dele voltam para você.`} className="text-slate-500 hover:text-rose-300"><Trash2 className="size-3.5" /></ConfirmSubmit></form>
@@ -323,7 +323,7 @@ export default async function Projeto({ params, searchParams }: { params: Promis
         </Card>
         <Card title="Mudar status rápido">
           <div className="flex flex-wrap gap-2">{(["PLANNING", "IN_PROGRESS", "PAUSED", "COMPLETED", "ARCHIVED"] as const).filter((s) => s !== q.status).map((s) => (
-            <form key={s} action={setProjectStatusAction}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="status" value={s} /><ConfirmSubmit message={`Mudar "${q.name}" para ${STATUS_LABEL[s]}?`} className="h-9 border border-line px-3 text-sm text-slate-300 hover:border-neon/40 hover:text-white">{STATUS_LABEL[s]}</ConfirmSubmit></form>
+            <form key={s} action={setProjectStatusAction}><input type="hidden" name="id" value={q.id} /><input type="hidden" name="status" value={s} /><ConfirmSubmit message={`Mudar "${q.name}" para ${STATUS_LABEL[s]}?`} className="h-9 border border-line px-3 text-sm text-slate-300 hover:border-neon/40 hover:text-ink">{STATUS_LABEL[s]}</ConfirmSubmit></form>
           ))}</div>
         </Card>
         <Card title="Lixeira">

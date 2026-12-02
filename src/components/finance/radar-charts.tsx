@@ -11,7 +11,7 @@ const mon = (ym: string) => new Intl.DateTimeFormat("pt-BR", { month: "short", t
 const anim = (begin: number, duration = 1100) => ({ isAnimationActive: true, animationBegin: begin, animationDuration: duration, animationEasing: "ease-out" as const });
 
 const axis = { stroke: "#64748b", fontSize: 11, tickLine: false, axisLine: false } as const;
-const tip = { contentStyle: { background: "#0B1120", border: "1px solid rgba(148,163,184,.2)", borderRadius: 12, fontSize: 12 }, labelStyle: { color: "#e2e8f0" } } as const;
+const tip = { contentStyle: { background: "var(--color-abyss)", border: "1px solid var(--color-line)", borderRadius: 12, fontSize: 12 }, labelStyle: { color: "var(--color-slate-200)" } } as const;
 
 export function MonthsChart({ data }: { data: { ym: string; income: number; expense: number; margin: number }[] }) {
   return (
@@ -25,10 +25,10 @@ export function MonthsChart({ data }: { data: { ym: string; income: number; expe
           <CartesianGrid stroke="rgba(148,163,184,.08)" vertical={false} />
           <XAxis dataKey="mes" {...axis} /><YAxis {...axis} tickFormatter={short} />
           <Tooltip {...tip} formatter={fmt} cursor={{ fill: "rgba(0,240,255,.05)" }} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: "var(--color-slate-300)" }}>{v}</span>} />
           <Bar dataKey="income" name="Receitas" fill="url(#g-in)" radius={[6, 6, 0, 0]} maxBarSize={28} {...anim(0)} />
           <Bar dataKey="expense" name="Despesas" fill="url(#g-out)" radius={[6, 6, 0, 0]} maxBarSize={28} {...anim(150)} />
-          <Line dataKey="margin" name="Resultado" stroke="#00F0FF" strokeWidth={2} dot={{ r: 3, fill: "#00F0FF" }} activeDot={{ r: 6, fill: "#00F0FF", stroke: "#e0fbff" }} style={{ filter: "drop-shadow(0 0 6px rgb(0 240 255 / 0.8))" }} {...anim(450)} />
+          <Line dataKey="margin" name="Resultado" stroke="var(--color-neon)" strokeWidth={2} dot={{ r: 3, fill: "var(--color-neon)" }} activeDot={{ r: 6, fill: "var(--color-neon)", stroke: "var(--color-void)" }} style={{ filter: "drop-shadow(0 0 6px rgb(0 240 255 / 0.8))" }} {...anim(450)} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -43,7 +43,7 @@ export function ScopeChart({ data }: { data: { ym: string; personal: number; bus
           <CartesianGrid stroke="rgba(148,163,184,.08)" vertical={false} />
           <XAxis dataKey="mes" {...axis} /><YAxis {...axis} tickFormatter={short} />
           <Tooltip {...tip} formatter={fmt} cursor={{ fill: "rgba(0,240,255,.05)" }} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Legend wrapperStyle={{ fontSize: 12 }} formatter={(v) => <span style={{ color: "var(--color-slate-300)" }}>{v}</span>} />
           <Bar dataKey="personal" name="Pessoal" stackId="s" fill="#38bdf8" maxBarSize={32} {...anim(0)} />
           <Bar dataKey="business" name="Empresarial" stackId="s" fill="#a78bfa" radius={[6, 6, 0, 0]} maxBarSize={32} {...anim(200)} />
         </BarChart>
@@ -76,7 +76,7 @@ export function ProjectionChart({ data }: { data: { ym: string; balance: number 
           <CartesianGrid stroke="rgba(148,163,184,.08)" vertical={false} />
           <XAxis dataKey="mes" {...axis} /><YAxis {...axis} tickFormatter={short} />
           <Tooltip {...tip} formatter={fmt} />
-          <Line dataKey="balance" name="Saldo projetado" stroke="#00F0FF" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3, fill: "#00F0FF" }} style={{ filter: "drop-shadow(0 0 6px rgb(0 240 255 / 0.7))" }} {...anim(0, 1600)} />
+          <Line dataKey="balance" name="Saldo projetado" stroke="var(--color-neon)" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3, fill: "var(--color-neon)" }} style={{ filter: "drop-shadow(0 0 6px rgb(0 240 255 / 0.7))" }} {...anim(0, 1600)} />
         </LineChart>
       </ResponsiveContainer>
     </div>

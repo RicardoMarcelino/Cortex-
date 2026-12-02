@@ -23,7 +23,7 @@ export function FinanceTabs() {
         const active = t.href === "/financas" ? path === "/financas" : path.startsWith(t.href);
         return (
           <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined}
-            className={cn("whitespace-nowrap rounded-xl border px-3.5 py-2 text-sm transition", active ? "border-neon/40 bg-neon/10 text-white shadow-neon" : "border-line text-slate-400 hover:text-white")}>
+            className={cn("whitespace-nowrap rounded-xl border px-3.5 py-2 text-sm transition", active ? "border-neon/40 bg-neon/10 text-ink shadow-neon" : "border-line text-slate-400 hover:text-ink")}>
             {t.label}
           </Link>
         );

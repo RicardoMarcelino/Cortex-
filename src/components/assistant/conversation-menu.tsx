@@ -37,12 +37,12 @@ export function ConversationMenu({ current, items }: { current: string; items: {
         <div className="glass absolute right-0 top-10 z-10 max-h-[60vh] w-72 overflow-y-auto rounded-2xl p-1.5">
           {items.length === 0 && <p className="p-3 text-sm text-slate-400">Nenhuma conversa ainda.</p>}
           {items.map((c) => (
-            <div key={c.id} className={cn("group flex items-center gap-1 rounded-xl", c.id === current && "bg-white/[0.06]")}>
+            <div key={c.id} className={cn("group flex items-center gap-1 rounded-xl", c.id === current && "bg-wash/[0.06]")}>
               <Link href={`/assistente?c=${c.id}`} onClick={() => setOpen(false)} className="min-w-0 flex-1 px-3 py-2">
-                <span className="block truncate text-sm text-white">{c.title}</span>
+                <span className="block truncate text-sm text-ink">{c.title}</span>
                 <span className="text-[11px] text-slate-500">{new Date(c.updatedAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>
               </Link>
-              <button type="button" aria-label="Tirar da lista" title="Tirar da lista" onClick={() => remove(c.id)} className="mr-1 rounded-lg p-2 text-slate-500 hover:bg-white/5 hover:text-rose-300"><Trash2 className="size-3.5" /></button>
+              <button type="button" aria-label="Tirar da lista" title="Tirar da lista" onClick={() => remove(c.id)} className="mr-1 rounded-lg p-2 text-slate-500 hover:bg-wash/5 hover:text-rose-300"><Trash2 className="size-3.5" /></button>
             </div>
           ))}
         </div>

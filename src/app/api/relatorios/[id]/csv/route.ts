@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { db } from "@/server/db";
+import { isId } from "@/lib/ids";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const session = await auth();
   if (!session?.user?.id) return new Response("Não autorizado", { status: 401 });
   const { id } = await params;
+  if (!isId(id)) return new Response("Não encontrado", { status: 404 });
   const r = await db.report.findFirst({ where: { id: id.slice(0, 40), userId: session.user.id } });
   if (!r) return new Response("Não encontrado", { status: 404 });
   const end = new Date(r.periodEnd.getTime() + 86_400_000);

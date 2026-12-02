@@ -34,14 +34,14 @@ export default async function Relatorio({ params }: { params: Promise<{ id: stri
     <div className="report-print space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link href="/relatorios" className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-white print:hidden"><ArrowLeft className="size-3.5" />Relatórios</Link>
+          <Link href="/relatorios" className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-ink print:hidden"><ArrowLeft className="size-3.5" />Relatórios</Link>
           <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.3em] text-neon/80">{KIND_LABEL[kind] ?? r.type}{r.trigger === "SCHEDULED" ? " · automático" : ""}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">{r.title}</h1>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">{r.title}</h1>
           <p className="mt-1 text-xs text-slate-500">Calculado em {r.completedAt?.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" }) ?? "—"} a partir dos seus registros.</p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
           <ActionForm action={generateReportAction}><input type="hidden" name="kind" value={kind} /><input type="hidden" name="day" value={start} /><SubmitButton size="sm" variant="ghost" pendingText="Recalculando..."><RefreshCw />Recalcular</SubmitButton></ActionForm>
-          {csv && <a href={`/api/relatorios/${r.id}/csv`} className="inline-flex h-9 items-center gap-2 rounded-xl px-3 text-sm text-slate-300 hover:bg-white/5 hover:text-white"><Download className="size-4" />Lançamentos (CSV)</a>}
+          {csv && <a href={`/api/relatorios/${r.id}/csv`} className="inline-flex h-9 items-center gap-2 rounded-xl px-3 text-sm text-slate-300 hover:bg-wash/5 hover:text-ink"><Download className="size-4" />Lançamentos (CSV)</a>}
           <PrintButton />
         </div>
       </header>
@@ -87,7 +87,7 @@ function Daily({ d }: { d: DailyBriefing }) {
           <ul className="space-y-3">
             {d.events.map((e, i) => (
               <li key={i} className="rounded-xl border border-line p-3">
-                <p className="text-sm text-white"><span className="mr-2 font-mono text-neon">{e.time}</span>{e.title}{e.location ? <span className="text-slate-500"> · {e.location}</span> : null}</p>
+                <p className="text-sm text-ink"><span className="mr-2 font-mono text-neon">{e.time}</span>{e.title}{e.location ? <span className="text-slate-500"> · {e.location}</span> : null}</p>
                 {e.related.length > 0 && (
                   <p className="mt-1.5 text-xs text-slate-400">Para preparar: {e.related.map((n, k) => <span key={n.id}>{k > 0 && " · "}<Link href={`/memoria/${n.id}`} className="text-neon hover:underline">{n.title}</Link></span>)}</p>
                 )}
@@ -99,8 +99,8 @@ function Daily({ d }: { d: DailyBriefing }) {
       <Card title="Tarefas" icon={<ListTodo className="size-4" />}>
         {d.tasks.today.length + d.tasks.overdue.length === 0 ? <EmptyState>Nada para hoje.</EmptyState> : (
           <ul className="space-y-1.5 text-sm">
-            {d.tasks.overdue.map((t, i) => <li key={`o${i}`} className="flex justify-between gap-2"><Link href={`/projetos/${t.slug}`} className="text-slate-200 hover:text-white">{t.title} <span className="text-slate-500">· {t.project}</span></Link><Tag tone="red">atrasada{t.due ? ` ${br(t.due)}` : ""}</Tag></li>)}
-            {d.tasks.today.map((t, i) => <li key={`t${i}`} className="flex justify-between gap-2"><Link href={`/projetos/${t.slug}`} className="text-slate-200 hover:text-white">{t.title} <span className="text-slate-500">· {t.project}</span></Link><Tag tone="cyan">hoje</Tag></li>)}
+            {d.tasks.overdue.map((t, i) => <li key={`o${i}`} className="flex justify-between gap-2"><Link href={`/projetos/${t.slug}`} className="text-slate-200 hover:text-ink">{t.title} <span className="text-slate-500">· {t.project}</span></Link><Tag tone="red">atrasada{t.due ? ` ${br(t.due)}` : ""}</Tag></li>)}
+            {d.tasks.today.map((t, i) => <li key={`t${i}`} className="flex justify-between gap-2"><Link href={`/projetos/${t.slug}`} className="text-slate-200 hover:text-ink">{t.title} <span className="text-slate-500">· {t.project}</span></Link><Tag tone="cyan">hoje</Tag></li>)}
           </ul>
         )}
       </Card>
@@ -122,7 +122,7 @@ function Weekly({ d }: { d: WeeklyReview }) {
           <Stat label="Entradas" value={d.income} tone="in" /><Stat label="Saídas" value={d.expense} tone="out" sub={d.expenseDeltaPct !== null ? `${d.expenseDeltaPct >= 0 ? "+" : ""}${d.expenseDeltaPct}% vs. semana anterior` : undefined} />
         </div>
         <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-          {[["Tarefas feitas", d.tasksDone], ["Compromissos", d.eventsCount], ["Anotações", d.notesCaptured]].map(([l, v]) => <div key={String(l)} className="rounded-xl border border-line p-2"><dd className="text-xl font-semibold text-white">{v}</dd><dt className="text-[11px] text-slate-500">{l}</dt></div>)}
+          {[["Tarefas feitas", d.tasksDone], ["Compromissos", d.eventsCount], ["Anotações", d.notesCaptured]].map(([l, v]) => <div key={String(l)} className="rounded-xl border border-line p-2"><dd className="text-xl font-semibold text-ink">{v}</dd><dt className="text-[11px] text-slate-500">{l}</dt></div>)}
         </dl>
       </Card>
       <Card title="Para onde foi o dinheiro" icon={<Receipt className="size-4" />}>
@@ -160,7 +160,7 @@ function Monthly({ d }: { d: MonthlyFinance }) {
       </Card>
       <Card title="Metas" icon={<Wallet className="size-4" />}>
         {d.goals.length === 0 ? <EmptyState>Nenhuma meta cadastrada.</EmptyState> : (
-          <ul className="space-y-3">{d.goals.map((g) => <li key={g.name}><p className="flex justify-between text-sm"><span className="text-slate-200">{g.name}</span><span className="text-slate-400">{money(g.current)} de {money(g.target)}</span></p><div className="mt-1 h-2 rounded-full bg-white/5" role="progressbar" aria-valuenow={g.pct} aria-valuemin={0} aria-valuemax={100}><div className="h-2 rounded-full bg-neon" style={{ width: `${g.pct}%` }} /></div></li>)}</ul>
+          <ul className="space-y-3">{d.goals.map((g) => <li key={g.name}><p className="flex justify-between text-sm"><span className="text-slate-200">{g.name}</span><span className="text-slate-400">{money(g.current)} de {money(g.target)}</span></p><div className="mt-1 h-2 rounded-full bg-wash/5" role="progressbar" aria-valuenow={g.pct} aria-valuemin={0} aria-valuemax={100}><div className="h-2 rounded-full bg-neon" style={{ width: `${g.pct}%` }} /></div></li>)}</ul>
         )}
       </Card>
     </div>

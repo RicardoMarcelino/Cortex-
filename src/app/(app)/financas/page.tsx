@@ -110,10 +110,10 @@ export default async function Lancamentos({ searchParams }: { searchParams: SP }
                         <span className="flex items-center gap-0.5">
                           {!t.creditCardId && t.type !== "TRANSFER" && (
                             <form action={toggleTransactionStatusAction}><input type="hidden" name="id" value={t.id} /><input type="hidden" name="status" value={t.status} />
-                              <ConfirmSubmit title={t.status === "PAID" ? "Marcar como pendente" : "Marcar como pago"} className="text-slate-400 hover:bg-white/5 hover:text-emerald-300">
+                              <ConfirmSubmit title={t.status === "PAID" ? "Marcar como pendente" : "Marcar como pago"} className="text-slate-400 hover:bg-wash/5 hover:text-emerald-300">
                                 {t.status === "PAID" ? <RotateCcw className="size-3.5" /> : <Check className="size-3.5" />}</ConfirmSubmit></form>
                           )}
-                          <Link href={`/financas?mes=${ym}&editar=${t.id}`} title="Editar" aria-label="Editar" className="rounded-lg px-2.5 py-1.5 text-slate-400 hover:bg-white/5 hover:text-sky-300"><Pencil className="size-3.5" /></Link>
+                          <Link href={`/financas?mes=${ym}&editar=${t.id}`} title="Editar" aria-label="Editar" className="rounded-lg px-2.5 py-1.5 text-slate-400 hover:bg-wash/5 hover:text-sky-300"><Pencil className="size-3.5" /></Link>
                           <form action={trashTransactionAction}><input type="hidden" name="id" value={t.id} />
                             {t.installmentPlanId && <input type="hidden" name="all" value="0" />}
                             <ConfirmSubmit title="Enviar para a lixeira" message={`Enviar "${t.description}" para a lixeira?`} className="text-slate-400 hover:bg-rose-500/10 hover:text-rose-300"><Trash2 className="size-3.5" /></ConfirmSubmit>

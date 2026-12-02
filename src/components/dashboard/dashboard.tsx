@@ -16,7 +16,7 @@ const tone = {
   URGENT: "border-rose-400/30 bg-rose-500/10 text-rose-200",
   HIGH: "border-amber-400/30 bg-amber-500/10 text-amber-200",
   MEDIUM: "border-sky-400/30 bg-sky-500/10 text-sky-200",
-  LOW: "border-line bg-white/5 text-slate-300",
+  LOW: "border-line bg-wash/5 text-slate-300",
 } satisfies Record<Priority, string>;
 
 function Pill({ className, children }: { className?: string; children: ReactNode }) {
@@ -32,13 +32,14 @@ function Kpi({ label, value, sub, icon, accent }: { label: string; value: ReactN
   const glow = { neon: "from-cyan-400/25", green: "from-emerald-400/20", red: "from-rose-400/20", amber: "from-amber-400/20" }[accent];
   const color = { neon: "text-neon", green: "text-emerald-300", red: "text-rose-300", amber: "text-amber-300" }[accent];
   return (
-    <div className="glass relative animate-fade-up overflow-hidden rounded-2xl p-4 sm:p-5">
+    <div className="glass @container relative animate-fade-up overflow-hidden rounded-2xl p-4 sm:p-5">
       <div className={cn("pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-gradient-to-br to-transparent blur-2xl", glow)} />
       <div className="flex items-center justify-between">
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">{label}</span>
         <span className={color}>{icon}</span>
       </div>
-      <p className="tabular mt-3 font-mono text-lg font-semibold text-white sm:text-2xl">{value}</p>
+      {/* o número encolhe junto com o cartão: "R$ 13.609,60" nunca fica cortado */}
+      <p className="tabular mt-3 whitespace-nowrap font-mono text-[clamp(0.9rem,12cqi,1.5rem)] font-semibold text-ink">{value}</p>
       <p className="mt-1 text-[11px] text-slate-500 sm:text-xs">{sub}</p>
     </div>
   );
@@ -63,7 +64,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
 
       <header>
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-neon/80">Centro de comando</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white md:text-4xl">
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink md:text-4xl">
           {greetingFor(data.timezone)}, <span className="bg-gradient-to-r from-tech-soft to-neon bg-clip-text text-transparent">{data.firstName}</span>
         </h1>
         <div className="mt-2"><Clock timezone={data.timezone} /></div>
@@ -127,7 +128,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
                       <span className="flex items-center gap-2 text-xs text-slate-500">{weekdayShort(b.dueDate)}, {dateBR(b.dueDate)}<Demo on={b.isDemo} /></span>
                     </span>
                     <span className="text-right">
-                      <span className="tabular block font-mono text-sm text-white">{money(b.amount)}</span>
+                      <span className="tabular block font-mono text-sm text-ink">{money(b.amount)}</span>
                       {d < 0 ? <Pill className={tone.URGENT}>vencida há {d * -1}d</Pill> : d === 0 ? <Pill className={tone.HIGH}>hoje</Pill> : <Pill className={tone.LOW}>em {d}d</Pill>}
                     </span>
                   </li>
@@ -141,10 +142,10 @@ export function Dashboard({ data }: { data: DashboardData }) {
           {data.events.length === 0 ? <Empty>Nenhum compromisso nos próximos 7 dias.</Empty> : (
             <ul className="space-y-2">
               {data.events.slice(0, 6).map((e) => (
-                <li key={`${e.id}:${e.startAt}`}><Link href={`/agenda/evento/${e.id}?o=${new Date(e.startAt).getTime()}`} className="flex items-center gap-3 rounded-xl border border-line bg-white/[0.02] p-2.5 transition hover:border-neon/30">
+                <li key={`${e.id}:${e.startAt}`}><Link href={`/agenda/evento/${e.id}?o=${new Date(e.startAt).getTime()}`} className="flex items-center gap-3 rounded-xl border border-line bg-wash/[0.02] p-2.5 transition hover:border-neon/30">
                   <span className="grid w-14 shrink-0 place-items-center rounded-lg bg-tech/15 py-1.5 text-center">
                     <span className="block font-mono text-[10px] uppercase text-tech-soft">{e.day === data.today ? "hoje" : `${weekdayShort(e.day)} ${dateBR(e.day, { day: "2-digit" })}`}</span>
-                    <span className="tabular block font-mono text-xs font-semibold text-white">{e.allDay ? "dia" : timeIn(new Date(e.startAt), data.timezone)}</span>
+                    <span className="tabular block font-mono text-xs font-semibold text-ink">{e.allDay ? "dia" : timeIn(new Date(e.startAt), data.timezone)}</span>
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm text-slate-200">{e.title}</span>
@@ -184,7 +185,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
             {data.projects.map((p) => {
               const pct = p.total ? Math.round((p.done / p.total) * 100) : 0;
               return (
-                <article key={p.id} id={`projeto-${p.slug}`} className="scroll-mt-24 rounded-xl border border-line bg-white/[0.02] p-4 target:ring-1 target:ring-neon/60">
+                <article key={p.id} id={`projeto-${p.slug}`} className="scroll-mt-24 rounded-xl border border-line bg-wash/[0.02] p-4 target:ring-1 target:ring-neon/60">
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex min-w-0 items-center gap-2">
                       <span className="size-2.5 shrink-0 rounded-full" style={{ background: p.color, boxShadow: `0 0 10px ${p.color}` }} />
@@ -192,7 +193,7 @@ export function Dashboard({ data }: { data: DashboardData }) {
                     </span>
                     <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">{p.status === "IN_PROGRESS" ? "em andamento" : "planejamento"}</span>
                   </div>
-                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/5" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso de ${p.name}`}>
+                  <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-wash/5" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso de ${p.name}`}>
                     <div className="h-full rounded-full bg-gradient-to-r from-tech to-neon" style={{ width: `${pct}%` }} />
                   </div>
                   <p className="mt-2 text-xs text-slate-500">

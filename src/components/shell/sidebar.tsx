@@ -24,7 +24,7 @@ export function Sidebar({ initialCollapsed, userName, userImage }: { initialColl
       <Link href="/" className={cn("mb-6 flex", collapsed ? "justify-center" : "px-2")} aria-label="CORTEX AI — início"><Logo compact={collapsed} /></Link>
 
       <button onClick={openCommandPalette}
-        className={cn("mb-5 flex items-center gap-2 rounded-xl border border-line bg-white/[0.03] text-sm text-slate-400 transition hover:border-neon/40 hover:text-slate-200", collapsed ? "justify-center p-2.5" : "px-3 py-2.5")}
+        className={cn("mb-5 flex items-center gap-2 rounded-xl border border-line bg-wash/[0.03] text-sm text-slate-400 transition hover:border-neon/40 hover:text-slate-200", collapsed ? "justify-center p-2.5" : "px-3 py-2.5")}
         aria-label="Buscar (Ctrl K)" title="Buscar (Ctrl K)">
         <Search className="size-4" />
         {!collapsed && <><span>Buscar</span><kbd className="ml-auto rounded border border-line px-1.5 font-mono text-[10px]">Ctrl K</kbd></>}
@@ -45,7 +45,7 @@ export function Sidebar({ initialCollapsed, userName, userImage }: { initialColl
             </>
           );
           const cls = cn("relative flex items-center gap-3 rounded-xl text-sm transition", collapsed ? "justify-center p-2.5" : "px-3 py-2.5",
-            active ? "bg-gradient-to-r from-neon/12 to-transparent text-white shadow-neon" : available ? "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100" : "cursor-not-allowed text-slate-600");
+            active ? "bg-gradient-to-r from-neon/12 to-transparent text-ink shadow-neon" : available ? "text-slate-400 hover:bg-wash/[0.04] hover:text-slate-100" : "cursor-not-allowed text-slate-600");
           return available ? (
             <Link key={item.href} href={item.href} className={cls} title={collapsed ? item.label : undefined} aria-current={active ? "page" : undefined}>{inner}</Link>
           ) : (
@@ -54,7 +54,7 @@ export function Sidebar({ initialCollapsed, userName, userImage }: { initialColl
         })}
       </nav>
 
-      <div className={cn("mt-4 flex items-center gap-3 rounded-xl border border-line bg-white/[0.02]", collapsed ? "justify-center p-2" : "p-3")}>
+      <div className={cn("mt-4 flex items-center gap-3 rounded-xl border border-line bg-wash/[0.02]", collapsed ? "justify-center p-2" : "p-3")}>
         <Avatar name={userName} image={userImage} />
         {!collapsed && <span className="min-w-0"><span className="block truncate text-sm text-slate-200">{userName}</span><span className="block font-mono text-[10px] uppercase tracking-wider text-emerald-400">online</span></span>}
       </div>

@@ -24,7 +24,7 @@ export default async function Cadastros() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
-      <Card title="Contas bancárias e carteiras" icon={<Banknote className="size-4" />} action={<span className="text-xs text-slate-400">Total <Money value={total} className="text-white" /></span>}>
+      <Card title="Contas bancárias e carteiras" icon={<Banknote className="size-4" />} action={<span className="text-xs text-slate-400">Total <Money value={total} className="text-ink" /></span>}>
         {accounts.length === 0 ? <EmptyState>Nenhuma conta ainda. Cadastre a primeira com o saldo de hoje.</EmptyState> : (
           <ul className="divide-y divide-line">
             {accounts.map((a) => (
@@ -34,9 +34,9 @@ export default async function Cadastros() {
                   <span className="text-xs text-slate-500">{TYPES[a.type as keyof typeof TYPES] ?? a.type}{a.institution ? ` · ${a.institution}` : ""}</span>
                 </span>
                 {a.isDemo && <Tag tone="amber">demo</Tag>}
-                <Money value={a.balance} className={a.balance < 0 ? "text-rose-300" : "text-white"} />
+                <Money value={a.balance} className={a.balance < 0 ? "text-rose-300" : "text-ink"} />
                 <form action={toggleAccountAction}><input type="hidden" name="id" value={a.id} /><input type="hidden" name="active" value={a.isActive ? "0" : "1"} />
-                  <ConfirmSubmit title={a.isActive ? "Arquivar conta" : "Reativar conta"} message={a.isActive ? `Arquivar "${a.name}"? Os lançamentos continuam guardados.` : undefined} className="text-slate-500 hover:text-white"><Archive className="size-3.5" /></ConfirmSubmit></form>
+                  <ConfirmSubmit title={a.isActive ? "Arquivar conta" : "Reativar conta"} message={a.isActive ? `Arquivar "${a.name}"? Os lançamentos continuam guardados.` : undefined} className="text-slate-500 hover:text-ink"><Archive className="size-3.5" /></ConfirmSubmit></form>
               </li>
             ))}
           </ul>
@@ -62,7 +62,7 @@ export default async function Cadastros() {
                 <li key={c.id} className={`flex items-center gap-1.5 rounded-full border border-line py-1 pl-2.5 pr-1 text-xs ${c.isArchived ? "opacity-40" : "text-slate-200"}`}>
                   <span className="size-2 rounded-full" style={{ background: c.color }} />{c.name}
                   <form action={archiveCategoryAction}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="archived" value={c.isArchived ? "0" : "1"} />
-                    <ConfirmSubmit title={c.isArchived ? "Reativar" : "Arquivar"} className="px-1.5 py-0.5 text-[10px] text-slate-500 hover:text-white">{c.isArchived ? "reativar" : "×"}</ConfirmSubmit></form>
+                    <ConfirmSubmit title={c.isArchived ? "Reativar" : "Arquivar"} className="px-1.5 py-0.5 text-[10px] text-slate-500 hover:text-ink">{c.isArchived ? "reativar" : "×"}</ConfirmSubmit></form>
                 </li>
               ))}
             </ul>

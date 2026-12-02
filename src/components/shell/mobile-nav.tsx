@@ -21,8 +21,8 @@ export function MobileHeader() {
       <Link href="/" aria-label="Início"><Logo /></Link>
       <span className="flex items-center gap-2">
         <BellLink />
-        <button onClick={openCommandPalette} aria-label="Buscar" className="grid size-10 place-items-center rounded-full border border-line bg-white/[0.04] text-slate-200"><Search className="size-[18px]" /></button>
-        <Link href="/configuracoes" aria-label="Ajustes" aria-current={path.startsWith("/configuracoes") ? "page" : undefined} className={cn("grid size-10 place-items-center rounded-full border border-line bg-white/[0.04] text-slate-200", path.startsWith("/configuracoes") && "border-neon/40 text-neon")}><Settings className="size-[18px]" /></Link>
+        <button onClick={openCommandPalette} aria-label="Buscar" className="grid size-10 place-items-center rounded-full border border-line bg-wash/[0.04] text-slate-200"><Search className="size-[18px]" /></button>
+        <Link href="/configuracoes" aria-label="Ajustes" aria-current={path.startsWith("/configuracoes") ? "page" : undefined} className={cn("grid size-10 place-items-center rounded-full border border-line bg-wash/[0.04] text-slate-200", path.startsWith("/configuracoes") && "border-neon/40 text-neon")}><Settings className="size-[18px]" /></Link>
       </span>
     </header>
   );
@@ -51,7 +51,7 @@ export function MobileNav() {
               </Link>
             );
           }
-          const cls = cn("flex flex-col items-center gap-1 py-1.5 text-[10px]", active ? "text-white" : available ? "text-slate-500" : "text-slate-700");
+          const cls = cn("flex flex-col items-center gap-1 py-1.5 text-[10px]", active ? "text-ink" : available ? "text-slate-500" : "text-slate-700");
           const inner = <><Icon className={cn("size-5", active && "text-neon drop-shadow-[0_0_6px_var(--color-neon)]")} />{item.label}</>;
           return available
             ? <Link key={item.href} href={item.href} className={cls} aria-current={active ? "page" : undefined}>{inner}</Link>

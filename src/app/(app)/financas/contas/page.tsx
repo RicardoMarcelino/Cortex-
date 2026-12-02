@@ -60,7 +60,7 @@ export default async function ContasAPagar() {
                     <span className="flex items-center gap-2 text-sm text-slate-100">{b.description}{b.recurringRuleId && <Repeat className="size-3.5 text-slate-500" aria-label="mensal" />}</span>
                     <span className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">{dateBR(due)} · {b.category?.name ?? "Sem categoria"}<Tag tone={tone}>{label}</Tag>{b.project && <Tag tone="cyan">{b.project.name}</Tag>}{b.isDemo && <Tag tone="amber">demo</Tag>}</span>
                   </span>
-                  <Money value={Number(b.amount)} className="text-sm text-white" />
+                  <Money value={Number(b.amount)} className="text-sm text-ink" />
                   <form action={payBillAction} className="flex flex-wrap items-center gap-1.5">
                     <input type="hidden" name="id" value={b.id} />
                     <select name="accountId" defaultValue={b.accountId ?? options.accounts[0]?.id ?? ""} aria-label="Conta do pagamento" className={`${inputCls} h-8 w-auto text-xs`}>

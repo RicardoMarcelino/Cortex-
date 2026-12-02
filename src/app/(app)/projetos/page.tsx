@@ -38,7 +38,7 @@ export default async function Projetos({ searchParams }: { searchParams: Promise
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-neon/80">Módulo D</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">Projetos</h1>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">Projetos</h1>
         </div>
         <Link href={sp.novo ? "/projetos" : "/projetos?novo=1"} className="inline-flex h-10 items-center gap-2 rounded-xl bg-neon px-4 text-sm font-medium text-abyss shadow-neon hover:brightness-110"><FolderPlus className="size-4" />{sp.novo ? "Fechar" : "Novo projeto"}</Link>
       </header>
@@ -47,14 +47,14 @@ export default async function Projetos({ searchParams }: { searchParams: Promise
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[["Ativos", String(active.length)], ["Em risco", String(atRisk)], ["Parados há 14+ dias", String(stalled)], ["Resultado dos ativos", money(result)]].map(([l, v]) => (
-          <div key={l} className="glass rounded-2xl p-4"><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">{l}</p><p className="tabular mt-2 whitespace-nowrap font-mono text-lg font-semibold text-white sm:text-xl">{v}</p></div>
+          <div key={l} className="glass rounded-2xl p-4"><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">{l}</p><p className="tabular mt-2 whitespace-nowrap font-mono text-lg font-semibold text-ink sm:text-xl">{v}</p></div>
         ))}
       </section>
 
       <nav aria-label="Filtrar projetos" className="no-scrollbar flex gap-1 overflow-x-auto">
         {FILTERS.map((x) => {
           const n = all.filter((p) => x.match.includes(p.status)).length;
-          return <Link key={x.k} href={`/projetos?f=${x.k}`} aria-current={x.k === filter.k ? "page" : undefined} className={cn("whitespace-nowrap rounded-xl border px-3.5 py-2 text-sm", x.k === filter.k ? "border-neon/40 bg-neon/10 text-white" : "border-line text-slate-400 hover:text-white")}>{x.label} <span className="text-slate-500">{n}</span></Link>;
+          return <Link key={x.k} href={`/projetos?f=${x.k}`} aria-current={x.k === filter.k ? "page" : undefined} className={cn("whitespace-nowrap rounded-xl border px-3.5 py-2 text-sm", x.k === filter.k ? "border-neon/40 bg-neon/10 text-ink" : "border-line text-slate-400 hover:text-ink")}>{x.label} <span className="text-slate-500">{n}</span></Link>;
         })}
       </nav>
 
@@ -65,7 +65,7 @@ export default async function Projetos({ searchParams }: { searchParams: Promise
               <div className="flex items-start gap-3">
                 <span className="mt-1 size-3 shrink-0 rounded-full" style={{ background: p.color, boxShadow: `0 0 12px ${p.color}` }} />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/projetos/${p.slug}`} className="block truncate text-lg font-medium text-white hover:text-neon">{p.name}</Link>
+                  <Link href={`/projetos/${p.slug}`} className="block truncate text-lg font-medium text-ink hover:text-neon">{p.name}</Link>
                   <p className="text-xs text-slate-500">{STATUS_LABEL[p.status]} · {p.category}{p.dueDate ? ` · prazo ${dateBR(p.dueDate)}` : ""}{p.isDemo ? " · demo" : ""}</p>
                 </div>
                 <HealthBadge level={p.health.level} />
@@ -86,10 +86,10 @@ export default async function Projetos({ searchParams }: { searchParams: Promise
               )}
               <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
                 <Link href={`/projetos/${p.slug}`} className="rounded-lg border border-line px-3 py-1.5 text-xs text-slate-200 hover:border-neon/40">Abrir</Link>
-                {p.status !== "IDEA" && <Link href={`/projetos/${p.slug}?aba=tarefas`} className="rounded-lg border border-line px-3 py-1.5 text-xs text-slate-400 hover:text-white">Tarefas{p.openTasks ? ` (${p.openTasks})` : ""}</Link>}
+                {p.status !== "IDEA" && <Link href={`/projetos/${p.slug}?aba=tarefas`} className="rounded-lg border border-line px-3 py-1.5 text-xs text-slate-400 hover:text-ink">Tarefas{p.openTasks ? ` (${p.openTasks})` : ""}</Link>}
                 {p.status === "IDEA" && (
                   <form action={promoteIdeaAction}><input type="hidden" name="id" value={p.id} />
-                    <ConfirmSubmit message={`Transformar "${p.name}" em projeto (planejamento, com fases MVP e Melhorias futuras)?`} className="border border-neon/40 text-white hover:bg-neon/10"><Lightbulb className="size-3.5" />Virar projeto</ConfirmSubmit></form>
+                    <ConfirmSubmit message={`Transformar "${p.name}" em projeto (planejamento, com fases MVP e Melhorias futuras)?`} className="border border-neon/40 text-ink hover:bg-neon/10"><Lightbulb className="size-3.5" />Virar projeto</ConfirmSubmit></form>
                 )}
                 {p.lastActivity && <Tag>mexido em {dateBR(p.lastActivity)}</Tag>}
               </div>

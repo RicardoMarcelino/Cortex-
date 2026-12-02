@@ -28,7 +28,7 @@ export function Logo({ compact = false, className }: { compact?: boolean; classN
       <LogoMark />
       {!compact && (
         <span className="leading-none">
-          <span className="block text-lg font-bold tracking-[0.22em] text-white">CORTEX</span>
+          <span className="block text-lg font-bold tracking-[0.22em] text-ink">CORTEX</span>
           <span className="block font-mono text-[10px] tracking-[0.4em] text-neon">AI</span>
         </span>
       )}

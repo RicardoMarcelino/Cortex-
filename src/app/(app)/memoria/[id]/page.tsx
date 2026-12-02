@@ -42,7 +42,7 @@ export default async function Nota({ params, searchParams }: { params: Promise<{
       <header className="flex flex-wrap items-start gap-3">
         <TypeIcon type={type} className="mt-2 size-5" />
         <div className="min-w-0 flex-1">
-          <h1 className="break-words text-2xl font-semibold tracking-tight text-white sm:text-3xl">{n.title}</h1>
+          <h1 className="break-words text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{n.title}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
             {TYPE_LABEL[type]}{n.language ? ` · ${n.language}` : ""} · criada em {dateBR(dayOf(n.createdAt, timezone), { day: "2-digit", month: "short", year: "numeric" })}
             {n.inInbox && <Tag tone="amber">na caixa de entrada</Tag>}{n.isDemo && <Tag tone="amber">demo</Tag>}
@@ -51,7 +51,7 @@ export default async function Nota({ params, searchParams }: { params: Promise<{
           {n.tags.length > 0 && <p className="mt-2 flex flex-wrap gap-1.5">{n.tags.map((t) => <Link key={t.tagId} href={`/memoria?q=${encodeURIComponent("#" + t.tag.name)}`} className="rounded-full border border-line px-2 py-0.5 text-xs text-slate-300 hover:border-neon/40">#{t.tag.name}</Link>)}</p>}
         </div>
         <div className="flex items-center gap-1">
-          <form action={pinAction}><input type="hidden" name="id" value={n.id} /><ConfirmSubmit title={n.isPinned ? "Desafixar" : "Fixar no topo"} className={n.isPinned ? "text-neon" : "text-slate-400 hover:text-white"}><Pin className="size-4" /></ConfirmSubmit></form>
+          <form action={pinAction}><input type="hidden" name="id" value={n.id} /><ConfirmSubmit title={n.isPinned ? "Desafixar" : "Fixar no topo"} className={n.isPinned ? "text-neon" : "text-slate-400 hover:text-ink"}><Pin className="size-4" /></ConfirmSubmit></form>
           <Link href={editing ? `/memoria/${n.id}` : `/memoria/${n.id}?editar=1`} className="rounded-lg border border-line px-3 py-1.5 text-xs text-slate-200 hover:border-neon/40">{editing ? "Ver" : "Editar"}</Link>
         </div>
       </header>

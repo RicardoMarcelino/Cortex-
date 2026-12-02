@@ -23,7 +23,7 @@ export function ProjectForm({ action, p = {}, submit }: { action: (s: FormState,
       <Field label="Investimento inicial (R$)" htmlFor="p-inv"><input id="p-inv" name="initialInvestment" inputMode="decimal" defaultValue={brl(p.initialInvestment)} placeholder="0,00" className={inputCls} /></Field>
       <Field label="Custo mensal previsto (R$)" htmlFor="p-mc"><input id="p-mc" name="monthlyCost" inputMode="decimal" defaultValue={brl(p.monthlyCost)} placeholder="0,00" className={inputCls} /></Field>
       <Field label="Receita mensal esperada (R$)" htmlFor="p-mr"><input id="p-mr" name="expectedMonthlyRevenue" inputMode="decimal" defaultValue={brl(p.expectedMonthlyRevenue)} placeholder="0,00" className={inputCls} /></Field>
-      {!p.id && <label className="col-span-2 flex items-center gap-2 text-sm text-slate-300 lg:col-span-4"><input type="checkbox" name="phases" defaultChecked className="size-4 accent-cyan-400" />Criar as fases <b className="text-white">MVP</b> e <b className="text-white">Melhorias futuras</b> no roadmap</label>}
+      {!p.id && <label className="col-span-2 flex items-center gap-2 text-sm text-slate-300 lg:col-span-4"><input type="checkbox" name="phases" defaultChecked className="size-4 accent-cyan-400" />Criar as fases <b className="text-ink">MVP</b> e <b className="text-ink">Melhorias futuras</b> no roadmap</label>}
       <div className="col-span-2 lg:col-span-4"><SubmitButton>{submit}</SubmitButton></div>
     </ActionForm>
   );

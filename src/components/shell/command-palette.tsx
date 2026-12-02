@@ -3,9 +3,10 @@
 import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { Bot, Brain, CalendarDays, CalendarPlus, FolderKanban, Inbox, LogOut, Maximize2, NotebookPen, PanelLeft, Plus, Search } from "lucide-react";
+import { Bot, Brain, CalendarDays, CalendarPlus, FolderKanban, Inbox, LogOut, Maximize2, Monitor, Moon, NotebookPen, PanelLeft, Plus, Search, Sun } from "lucide-react";
 import { NAV, isAvailable } from "@/lib/nav";
 import { signOutAction } from "@/app/(app)/actions";
+import { setThemeMode, type ThemeMode } from "@/lib/theme";
 
 const OPEN_EVENT = "cortex:command-palette";
 export function openCommandPalette() {
@@ -14,7 +15,7 @@ export function openCommandPalette() {
 
 export type PaletteProject = { slug: string; name: string; color: string };
 
-const itemCls = "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-300 aria-selected:bg-neon/10 aria-selected:text-white data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-40";
+const itemCls = "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-300 aria-selected:bg-neon/10 aria-selected:text-ink data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-40";
 const groupCls = "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.2em] [&_[cmdk-group-heading]]:text-slate-500";
 
 /** Busca global (Ctrl/Cmd + K): navegação, ações e os projetos do usuário. */
@@ -34,6 +35,7 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener(OPEN_EVENT, onOpen); };
   }, []);
 
+  const theme = (m: ThemeMode) => { setThemeMode(m); setOpen(false); };
   const go = useCallback((href: string) => { setOpen(false); router.push(href); }, [router]);
 
   const toggleSidebar = () => {
@@ -49,7 +51,7 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
       contentClassName="fixed left-1/2 top-[12vh] z-50 w-[min(640px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-2xl border border-line bg-abyss/95 shadow-neon backdrop-blur-2xl">
       <div className="flex items-center gap-3 border-b border-line px-4">
         <Search className="size-4 text-neon" />
-        <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder="Buscar telas, projetos, memória e ações..." className="h-14 w-full bg-transparent text-[15px] text-white outline-none placeholder:text-slate-500" />
+        <Command.Input autoFocus value={query} onValueChange={setQuery} placeholder="Buscar telas, projetos, memória e ações..." className="h-14 w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-slate-500" />
         <kbd className="rounded border border-line px-1.5 font-mono text-[10px] text-slate-500">Esc</kbd>
       </div>
       <Command.List className="max-h-[min(60vh,440px)] overflow-y-auto p-2">
@@ -84,6 +86,11 @@ export function CommandPalette({ projects }: { projects: PaletteProject[] }) {
             <Command.Item forceMount value={`memoria busca ${query}`} onSelect={() => go(`/memoria?q=${encodeURIComponent(query.trim())}`)} className={itemCls}><Brain className="size-4 text-slate-500" />Buscar “{query.trim()}” na memória</Command.Item>
           </Command.Group>
         )}
+        <Command.Group heading="Aparência" className={groupCls}>
+          <Command.Item value="tema modo claro luz lampada acender dia" onSelect={() => theme("light")} className={itemCls}><Sun className="size-4 text-slate-500" />Modo claro</Command.Item>
+          <Command.Item value="tema modo escuro noturno apagar luz lampada noite" onSelect={() => theme("dark")} className={itemCls}><Moon className="size-4 text-slate-500" />Modo escuro</Command.Item>
+          <Command.Item value="tema modo automatico sistema aparelho" onSelect={() => theme("system")} className={itemCls}><Monitor className="size-4 text-slate-500" />Tema do sistema (automático)</Command.Item>
+        </Command.Group>
         <Command.Group heading="Ações" className={groupCls}>
           <Command.Item value="capturar ideia anotar guardar memoria nota link codigo prompt" onSelect={() => go("/memoria")} className={itemCls}><Inbox className="size-4 text-slate-500" />Capturar na memória</Command.Item>
           <Command.Item value="nova nota memoria resumo glossario" onSelect={() => go("/memoria/nova")} className={itemCls}><NotebookPen className="size-4 text-slate-500" />Nova nota</Command.Item>

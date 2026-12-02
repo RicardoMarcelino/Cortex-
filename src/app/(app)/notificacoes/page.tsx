@@ -40,7 +40,7 @@ export default async function Avisos() {
     <div className="space-y-5">
       <header>
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-neon/80">Módulo G</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">Avisos</h1>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink">Avisos</h1>
         <p className="mt-1 text-sm text-slate-400">Contas vencendo, lembretes da agenda, tarefas atrasadas, metas e o resumo do dia. Aqui e no celular.</p>
       </header>
 

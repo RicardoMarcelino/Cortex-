@@ -63,11 +63,11 @@ export function CaptureBox({ projectId, compact = false }: { projectId?: string;
     <form action={action} className={cn("rounded-2xl border border-neon/20 bg-neon/[0.04]", compact ? "p-3" : "p-4")}>
       <input type="hidden" name="voice" value={voice ? "1" : "0"} />
       {projectId && <input type="hidden" name="projectId" value={projectId} />}
-      <label htmlFor="capture" className="mb-2 flex items-center gap-2 text-sm font-medium text-white"><Inbox className="size-4 text-neon" />Captura rápida</label>
+      <label htmlFor="capture" className="mb-2 flex items-center gap-2 text-sm font-medium text-ink"><Inbox className="size-4 text-neon" />Captura rápida</label>
       <textarea ref={area} id="capture" name="text" value={text + (interim ? ` ${interim}` : "")} onChange={(e) => setText(e.target.value)} rows={compact ? 2 : 3} maxLength={50000}
         placeholder="Despeje aqui: uma ideia, um link, um código, um prompt, um termo: definição... ou toque no microfone e fale."
         onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") e.currentTarget.form?.requestSubmit(); }}
-        className="w-full resize-y rounded-xl border border-line bg-white/[0.03] px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-neon/50 focus:ring-2 focus:ring-neon/15" />
+        className="w-full resize-y rounded-xl border border-line bg-wash/[0.03] px-3 py-2.5 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-neon/50 focus:ring-2 focus:ring-neon/15" />
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" onClick={toggle} disabled={!supported} aria-pressed={listening} title={supported ? (listening ? "Parar de ouvir" : "Ditar por voz") : "Este navegador não tem ditado. Use o microfone do teclado do celular."}
           className={cn("inline-flex h-10 items-center gap-2 rounded-xl border px-3 text-sm disabled:opacity-50", listening ? "border-rose-400/50 bg-rose-500/15 text-rose-100" : "border-line text-slate-200 hover:border-neon/40")}>

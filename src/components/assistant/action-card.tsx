@@ -28,8 +28,8 @@ export function ActionCard({ card: initial }: { card: Card }) {
 
   return (
     <div data-action-card={card.status} className={cn("mt-2 rounded-2xl border p-3.5 text-sm",
-      card.status === "gravado" ? "border-emerald-400/30 bg-emerald-500/[0.06]" : card.status === "aguardando" ? "border-neon/30 bg-neon/[0.04]" : "border-line bg-white/[0.02]")}>
-      <p className="flex items-center gap-2 font-medium text-white"><Icon className="size-4 text-neon" />{card.titulo}</p>
+      card.status === "gravado" ? "border-emerald-400/30 bg-emerald-500/[0.06]" : card.status === "aguardando" ? "border-neon/30 bg-neon/[0.04]" : "border-line bg-wash/[0.02]")}>
+      <p className="flex items-center gap-2 font-medium text-ink"><Icon className="size-4 text-neon" />{card.titulo}</p>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
         {card.linhas.map((l) => (
           <div key={l.label} className="contents">

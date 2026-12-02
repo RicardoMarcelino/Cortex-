@@ -10,6 +10,9 @@
   --color-tech: #2563eb;
   --color-tech-soft: #60a5fa;
   --color-line: rgb(148 163 184 / 0.12);
+  /* ink: cor do texto forte (branco no escuro, quase preto no claro). wash: véu translúcido sobre o fundo. */
+  --color-ink: #ffffff;
+  --color-wash: #ffffff;
 
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
@@ -69,6 +72,8 @@ button:not(:disabled):active, a[class*="rounded-xl"]:active, a[class*="rounded-l
 :root { color-scheme: dark; }
 
 html, body { background: var(--color-void); }
+/* troca de tema suave, sem animar a página inteira no primeiro desenho */
+html[data-theme-ready] body, html[data-theme-ready] .glass, html[data-theme-ready] aside, html[data-theme-ready] nav { transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
 
 body {
   background:
@@ -106,8 +111,67 @@ body::before {
   &::-webkit-scrollbar { display: none; }
 }
 
-select option, select optgroup { background: var(--color-abyss); color: #e2e8f0; }
+select option, select optgroup { background: var(--color-abyss); color: var(--color-slate-200); }
 input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
+html.light input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
+
+/* ===== Modo claro =====
+ * O app foi desenhado no escuro, com a escala de cinzas do Tailwind. No claro a escala é espelhada
+ * (slate-200 vira um cinza escuro, etc.), então o texto continua legível sem reescrever cada tela.
+ * Cores de destaque (verde, vermelho, âmbar, ciano...) escurecem para ter contraste sobre o fundo claro. */
+html.light {
+  color-scheme: light;
+  --color-void: #eef2f8;
+  --color-abyss: #ffffff;
+  --color-panel: #ffffff;
+  --color-neon: #0e7490;
+  --color-neon-soft: #0891b2;
+  --color-tech: #2563eb;
+  --color-tech-soft: #1d4ed8;
+  --color-line: rgb(15 23 42 / 0.12);
+  --color-ink: #0b1220;
+  --color-wash: #0f172a;
+  --shadow-neon: 0 0 0 1px rgb(14 116 144 / 0.28), 0 10px 30px -18px rgb(14 116 144 / 0.5);
+  --shadow-panel: 0 1px 2px rgb(15 23 42 / 0.05), 0 14px 32px -20px rgb(15 23 42 / 0.28);
+
+  --color-slate-50: #020617;  --color-slate-100: #0f172a; --color-slate-200: #1e293b; --color-slate-300: #334155;
+  --color-slate-400: #475569; --color-slate-500: #64748b; --color-slate-600: #738299; --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0; --color-slate-900: #f1f5f9; --color-slate-950: #f8fafc;
+
+  --color-emerald-100: #064e3b; --color-emerald-200: #065f46; --color-emerald-300: #047857; --color-emerald-400: #059669;
+  --color-rose-100: #881337;    --color-rose-200: #9f1239;    --color-rose-300: #be123c;    --color-rose-400: #e11d48;
+  --color-amber-100: #78350f;   --color-amber-200: #92400e;   --color-amber-300: #b45309;   --color-amber-400: #d97706;
+  --color-cyan-50: #164e63;     --color-cyan-100: #164e63;    --color-cyan-200: #155e75;    --color-cyan-300: #0e7490;    --color-cyan-400: #0891b2;
+  --color-sky-100: #0c4a6e;     --color-sky-200: #075985;     --color-sky-300: #0369a1;     --color-sky-400: #0284c7;
+  --color-violet-300: #6d28d9;  --color-violet-400: #7c3aed;
+  --color-pink-300: #be185d;
+}
+html.light body {
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgb(14 165 233 / 0.10), transparent 60%),
+    radial-gradient(800px 500px at -5% 0%, rgb(37 99 235 / 0.08), transparent 60%),
+    var(--color-void);
+  background-attachment: fixed;
+}
+html.light body::before { background-image: linear-gradient(rgb(15 23 42 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(15 23 42 / 0.045) 1px, transparent 1px); }
+html.light .glass { background: linear-gradient(180deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.74)); }
+/* o céu continua no claro, invertido em pontinhos escuros discretos. Escondê-lo (display:none ou opacity:0)
+   faz o navegador parar de gerar quadros e a tela demora segundos para refletir uma ação. */
+html.light body > canvas { filter: invert(1) hue-rotate(180deg); opacity: 0.35; }
+
+/* Trecho que fica escuro mesmo no modo claro (ex.: boas-vindas sobre a foto) */
+html.light .keep-dark {
+  color-scheme: dark;
+  --color-void: #050811; --color-abyss: #0b1120; --color-panel: #0f1a2e; --color-neon: #00f0ff; --color-neon-soft: #67e8f9;
+  --color-tech-soft: #60a5fa; --color-line: rgb(148 163 184 / 0.12); --color-ink: #ffffff; --color-wash: #ffffff;
+  --shadow-neon: 0 0 0 1px rgb(0 240 255 / 0.18), 0 10px 40px -18px rgb(0 240 255 / 0.45);
+  --color-slate-50: #f8fafc; --color-slate-100: #f1f5f9; --color-slate-200: #e2e8f0; --color-slate-300: #cbd5e1; --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b; --color-slate-600: #475569; --color-slate-700: #334155; --color-slate-800: #1e293b; --color-slate-900: #0f172a; --color-slate-950: #020617;
+  color: var(--color-slate-200);
+}
+
+/* Modo foco do Cortex: palco escuro também no modo claro, sem deixar a tela de trás aparecer */
+html.light .focus-stage { background: radial-gradient(110% 70% at 50% 10%, #0d2147 0%, #071021 45%, #050811 100%); }
 
 /* Etapa 9: relatórios impressos ou salvos em PDF saem claros, sem menus nem efeitos */
 @media print {
@@ -118,3 +182,11 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
   .report-print .glass { break-inside: avoid; }
   .report-print a { text-decoration: none; }
 }
+
+/* Lâmpada de tema: aba colada na lateral direita; quando o painel do Cortex está aberto ela fica na borda dele. */
+.theme-lamp { right: 0; }
+@media (min-width: 1280px) {
+  html[data-rail="open"] .theme-lamp { right: 360px; }
+  html[data-rail="closed"] .theme-lamp { right: 56px; }
+}
+@media (min-width: 1536px) { html[data-rail="open"] .theme-lamp { right: 400px; } }

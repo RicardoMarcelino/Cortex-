@@ -7,7 +7,7 @@ const fmt = (v: unknown) => brl(Number(v ?? 0));
 const short = (v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}k` : String(Math.round(v)));
 const anim = (begin: number) => ({ isAnimationActive: true, animationBegin: begin, animationDuration: 1000, animationEasing: "ease-out" as const });
 const axis = { stroke: "#64748b", fontSize: 11, tickLine: false, axisLine: false } as const;
-const tip = { contentStyle: { background: "#0B1120", border: "1px solid rgba(148,163,184,.2)", borderRadius: 12, fontSize: 12 }, labelStyle: { color: "#e2e8f0" } } as const;
+const tip = { contentStyle: { background: "var(--color-abyss)", border: "1px solid var(--color-line)", borderRadius: 12, fontSize: 12 }, labelStyle: { color: "var(--color-slate-200)" } } as const;
 
 /** Gasto acumulado no mês, dia a dia. */
 export function CumulativeChart({ data }: { data: { day: string; expense: number; cumulative: number }[] }) {
@@ -15,11 +15,11 @@ export function CumulativeChart({ data }: { data: { day: string; expense: number
     <div className="chart-shine h-56 rounded-xl" role="img" aria-label="Gasto acumulado no mês, dia a dia">
       <ResponsiveContainer>
         <AreaChart data={data} margin={{ left: -10, right: 8, top: 8 }}>
-          <defs><linearGradient id="r-cum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#00F0FF" stopOpacity="0.45" /><stop offset="1" stopColor="#00F0FF" stopOpacity="0" /></linearGradient></defs>
+          <defs><linearGradient id="r-cum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--color-neon)" stopOpacity="0.45" /><stop offset="1" stopColor="var(--color-neon)" stopOpacity="0" /></linearGradient></defs>
           <CartesianGrid stroke="rgba(148,163,184,.08)" vertical={false} />
           <XAxis dataKey="day" {...axis} interval="preserveStartEnd" minTickGap={18} /><YAxis {...axis} tickFormatter={short} />
           <Tooltip {...tip} formatter={fmt} labelFormatter={(d) => `Dia ${d}`} />
-          <Area dataKey="cumulative" name="Acumulado" stroke="#00F0FF" strokeWidth={2} fill="url(#r-cum)" {...anim(0)} />
+          <Area dataKey="cumulative" name="Acumulado" stroke="var(--color-neon)" strokeWidth={2} fill="url(#r-cum)" {...anim(0)} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
