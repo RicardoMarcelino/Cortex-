@@ -1,4 +1,4 @@
-import { Activity, CheckCircle2, CircleAlert, CircleDashed, Database, LogOut, MonitorSmartphone, ShieldCheck } from "lucide-react";
+import { Activity, Download, CheckCircle2, CircleAlert, CircleDashed, Database, LogOut, MonitorSmartphone, ShieldCheck } from "lucide-react";
 import { systemStatus } from "@/server/system-status";
 import { ClearDemoButton, LoadDemoButton } from "@/components/dashboard/demo-controls";
 import { auth } from "@/auth";
@@ -76,6 +76,14 @@ export default async function Ajustes() {
               </li>
             ))}
           </ul>
+        </Card>
+
+        <Card title="Backup dos seus dados" icon={<Download className="size-4" />}>
+          <p className="text-sm text-slate-300">Baixe uma cópia de tudo que é seu: finanças, agenda, projetos, notas, conversas e avisos, num arquivo que abre em qualquer computador.</p>
+          <p className="mt-2 text-xs text-slate-500">Não inclui chaves de acesso, nem os arquivos enviados à Memória (esses você baixa na própria nota). Limite de 3 por hora.</p>
+          <a href="/api/exportar" download data-export-all className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl border border-neon/40 bg-neon/10 px-4 text-sm text-neon transition hover:bg-neon/20">
+            <Download className="size-4" /> Baixar backup completo
+          </a>
         </Card>
 
         <Card title="Dados de demonstração" icon={<Database className="size-4" />} className="xl:col-span-2">

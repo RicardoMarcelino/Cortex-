@@ -1,6 +1,6 @@
 {
   "name": "cortex-ai",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -14,7 +14,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "test:db": "tsx --conditions=react-server tests/db.integration.ts && tsx --conditions=react-server tests/dashboard.integration.ts && tsx --conditions=react-server tests/finance.integration.ts && tsx --conditions=react-server tests/agenda.integration.ts && tsx --conditions=react-server tests/projects.integration.ts && EMBEDDINGS_PROVIDER=fake tsx --conditions=react-server tests/memory.integration.ts && CORTEX_AI_PROVIDER=fake tsx --conditions=react-server tests/assistant.integration.ts && tsx --conditions=react-server tests/notifications.integration.ts",
+    "test:db": "tsx --conditions=react-server tests/db.integration.ts && tsx --conditions=react-server tests/dashboard.integration.ts && tsx --conditions=react-server tests/finance.integration.ts && tsx --conditions=react-server tests/agenda.integration.ts && tsx --conditions=react-server tests/projects.integration.ts && EMBEDDINGS_PROVIDER=fake tsx --conditions=react-server tests/memory.integration.ts && CORTEX_AI_PROVIDER=fake tsx --conditions=react-server tests/assistant.integration.ts && tsx --conditions=react-server tests/notifications.integration.ts && tsx --conditions=react-server tests/backup.integration.ts",
     "test": "vitest run"
   },
   "dependencies": {

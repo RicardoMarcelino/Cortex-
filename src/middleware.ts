@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 
 // Rotas abertas sem login.
-const PUBLIC = ["/entrar", "/boas-vindas", "/api/auth", "/api/cron", "/offline", "/manifest.webmanifest"]; // /api/cron exige CRON_SECRET
+const PUBLIC = ["/entrar", "/boas-vindas", "/api/auth", "/api/cron", "/api/saude", "/offline", "/manifest.webmanifest"]; // /api/cron exige CRON_SECRET
 
 export default auth((req) => {
   const { pathname, search } = req.nextUrl;
