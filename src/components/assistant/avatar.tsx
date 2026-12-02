@@ -5,7 +5,7 @@ import { useCortexVoice } from "@/lib/cortex-voice";
 import { cn } from "@/lib/utils";
 
 // pontos da "rede neural" sobre a cabeça (posições em % da imagem)
-const NODES = [[44, 14], [56, 12], [36, 22], [62, 21], [50, 24], [30, 31], [42, 30], [58, 31], [68, 30], [47, 37], [36, 40], [60, 40]] as const;
+export const FACE_NODES = [[44, 14], [56, 12], [36, 22], [62, 21], [50, 24], [30, 31], [42, 30], [58, 31], [68, 30], [47, 37], [36, 40], [60, 40]] as const;
 const LINKS = [[0, 1], [0, 2], [1, 3], [0, 4], [1, 4], [2, 5], [2, 6], [3, 7], [3, 8], [4, 6], [4, 7], [6, 9], [7, 9], [5, 10], [8, 11], [9, 10], [9, 11]] as const;
 // partículas que sobem devagar em volta do rosto
 const MOTES = Array.from({ length: 14 }, (_, i) => ({ left: 8 + ((i * 37) % 84), delay: (i * 0.73) % 6, dur: 6 + ((i * 1.7) % 5), size: 1.5 + (i % 3) }));
@@ -18,8 +18,8 @@ const MOTES = Array.from({ length: 14 }, (_, i) => ({ left: 8 + ((i * 37) % 84),
  * - Falando (automático quando o Cortex lê a resposta em voz alta): a boca acende e abre com o volume
  *   real da fala (Web Audio) ou a cada palavra (voz do navegador). `level` e `speaking` forçam valores.
  */
-export function CortexAvatar({ level: levelProp, speaking: speakingProp, thinking, compact = false, className, priority = false }: {
-  level?: number; speaking?: boolean; thinking?: boolean; compact?: boolean; className?: string; priority?: boolean;
+export function CortexAvatar({ level: levelProp, speaking: speakingProp, thinking, compact = false, immersive = false, className, priority = false }: {
+  level?: number; speaking?: boolean; thinking?: boolean; compact?: boolean; immersive?: boolean; className?: string; priority?: boolean;
 }) {
   const auto = useCortexThinking();
   const voice = useCortexVoice();
@@ -27,14 +27,14 @@ export function CortexAvatar({ level: levelProp, speaking: speakingProp, thinkin
   const think = (thinking ?? auto) && !speaking;
   const l = Math.max(0, Math.min(1, levelProp ?? voice.level));
   return (
-    <div className={cn("relative isolate overflow-hidden", className)} aria-label={speaking ? "Cortex falando" : think ? "Cortex pensando" : "Avatar do Cortex"} role="img" data-thinking={think || undefined} data-speaking={speaking || undefined}>
+    <div className={cn("relative isolate", immersive ? "overflow-visible" : "overflow-hidden", className)} aria-label={speaking ? "Cortex falando" : think ? "Cortex pensando" : "Avatar do Cortex"} role="img" data-thinking={think || undefined} data-speaking={speaking || undefined}>
       {/* halo */}
-      <div className={cn("absolute inset-[8%] -z-10 rounded-full bg-[radial-gradient(circle,rgb(0_240_255/0.28),rgb(37_99_235/0.12)_45%,transparent_70%)] blur-2xl transition-all duration-700",
+      <div className={cn("absolute -z-10 rounded-full", immersive ? "-inset-[14%]" : "inset-[8%]", " bg-[radial-gradient(circle,rgb(0_240_255/0.28),rgb(37_99_235/0.12)_45%,transparent_70%)] blur-2xl transition-all duration-700",
         think ? "animate-glow-fast scale-110 bg-[radial-gradient(circle,rgb(0_240_255/0.45),rgb(124_58_237/0.22)_45%,transparent_72%)]" : "animate-glow")} />
 
       {/* anéis orbitais */}
       {!compact && (
-        <svg viewBox="0 0 100 100" className={cn("pointer-events-none absolute left-1/2 top-[30%] -z-0 w-[92%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700", think ? "opacity-100" : "opacity-35")} aria-hidden="true">
+        <svg viewBox="0 0 100 100" className={cn("pointer-events-none absolute left-1/2 top-[30%] -z-0 -translate-x-1/2", immersive ? "w-[125%]" : "w-[92%]", " -translate-y-1/2 transition-opacity duration-700", think ? "opacity-100" : "opacity-35")} aria-hidden="true">
           <g className={think ? "origin-center animate-spin-fast" : "origin-center animate-spin-slow"} style={{ transformBox: "fill-box" }}>
             <ellipse cx="50" cy="50" rx="46" ry="15" fill="none" stroke="url(#cx-ring)" strokeWidth="0.5" strokeDasharray="2 3" />
             <circle cx="96" cy="50" r="1.2" fill="#67e8f9" />
@@ -58,17 +58,17 @@ export function CortexAvatar({ level: levelProp, speaking: speakingProp, thinkin
           sizes="(min-width: 1024px) 360px, 90vw"
           alt=""
           fetchPriority={priority ? "high" : "auto"}
-          className={cn("h-full w-full object-cover object-[50%_18%] transition-[filter] duration-700 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]", think && "brightness-110 saturate-150")}
+          className={cn("h-full w-full object-cover object-[50%_18%] transition-[filter] duration-700", immersive ? "[mask-image:radial-gradient(ellipse_46%_52%_at_50%_42%,black_45%,transparent_100%)]" : "[mask-image:linear-gradient(to_bottom,black_70%,transparent)]", think && "brightness-110 saturate-150")}
           draggable={false}
         />
 
-        {/* rede neural: acende quando está pensando */}
-        {!compact && (
+        {/* rede neural do rosto: acende quando está pensando (no modo imersivo quem desenha é o palco de tela cheia) */}
+        {!compact && !immersive && (
           <svg viewBox="0 0 100 125" preserveAspectRatio="none" className={cn("pointer-events-none absolute inset-0 h-full w-full mix-blend-screen transition-opacity duration-500", think ? "opacity-100" : "opacity-0")} aria-hidden="true">
             {LINKS.map(([a, b], i) => (
-              <line key={i} x1={NODES[a][0]} y1={NODES[a][1] * 1.25} x2={NODES[b][0]} y2={NODES[b][1] * 1.25} stroke="#67e8f9" strokeWidth="0.25" className="animate-synapse" style={{ animationDelay: `${(i * 0.17) % 1.4}s` }} />
+              <line key={i} x1={FACE_NODES[a][0]} y1={FACE_NODES[a][1] * 1.25} x2={FACE_NODES[b][0]} y2={FACE_NODES[b][1] * 1.25} stroke="#67e8f9" strokeWidth="0.25" className="animate-synapse" style={{ animationDelay: `${(i * 0.17) % 1.4}s` }} />
             ))}
-            {NODES.map(([x, y], i) => <circle key={i} cx={x} cy={y * 1.25} r="0.9" fill="#e0fbff" className="animate-neuron" style={{ animationDelay: `${(i * 0.23) % 1.6}s` }} />)}
+            {FACE_NODES.map(([x, y], i) => <circle key={i} cx={x} cy={y * 1.25} r="0.9" fill="#e0fbff" className="animate-neuron" style={{ animationDelay: `${(i * 0.23) % 1.6}s` }} />)}
           </svg>
         )}
 
@@ -78,12 +78,12 @@ export function CortexAvatar({ level: levelProp, speaking: speakingProp, thinkin
           style={{ opacity: speaking ? 0.25 + l * 0.7 : 0, transform: `translateX(-50%) scaleY(${1 + l * 1.8})` }}
         />
         {/* varredura de luz */}
-        <span className={cn("pointer-events-none absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-transparent to-transparent", think ? "via-cyan-200/25 animate-scan-fast" : "via-cyan-300/10 animate-scan")} />
+        <span className={cn("pointer-events-none absolute top-0 h-1/3 bg-gradient-to-b from-transparent to-transparent", immersive ? "inset-x-[12%] [mask-image:linear-gradient(to_right,transparent,black_35%,black_65%,transparent)]" : "inset-x-0", think ? "via-cyan-200/25 animate-scan-fast" : "via-cyan-300/10 animate-scan")} />
       </div>
 
       {/* partículas subindo */}
       {!compact && MOTES.map((m, i) => (
-        <span key={i} aria-hidden="true" className="pointer-events-none absolute bottom-[18%] rounded-full bg-cyan-200 animate-mote"
+        <span key={i} aria-hidden="true" className="pointer-events-none absolute bottom-[18%] rounded-full bg-cyan-200 animate-mote motion-reduce:hidden"
           style={{ left: `${m.left}%`, width: m.size, height: m.size, animationDelay: `${m.delay}s`, animationDuration: `${think ? m.dur / 2 : m.dur}s`, boxShadow: "0 0 6px rgb(103 232 249)" }} />
       ))}
     </div>

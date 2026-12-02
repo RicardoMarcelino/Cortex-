@@ -171,7 +171,7 @@ html.light .keep-dark {
 }
 
 /* Modo foco do Cortex: palco escuro também no modo claro, sem deixar a tela de trás aparecer */
-html.light .focus-stage { background: radial-gradient(110% 70% at 50% 10%, #0d2147 0%, #071021 45%, #050811 100%); }
+html.light .focus-stage { background: radial-gradient(110% 70% at 30% 30%, #0d2147 0%, #071021 50%, #050811 100%); }
 
 /* Etapa 9: relatórios impressos ou salvos em PDF saem claros, sem menus nem efeitos */
 @media print {
